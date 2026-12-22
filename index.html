@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Nhạc cụ nào đang chơi?</title>
+<meta name="claude:search" content="Trang nghe một tệp nhạc bạn chọn và cho biết những nhạc cụ nào chơi trong bài. Mỗi nhạc cụ được vẽ trên sân khấu và sáng đèn đúng lúc nó chơi, kèm dòng thời gian để xem và tua. Mọi việc chạy trong trình duyệt, tệp nhạc không được tải lên đâu cả.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#6b101b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --curtain: #931c2a;
+  --curtain-deep: #74121e;
+  --back: #5f0f19;
+  --wood: #c98a4b;
+  --wood-line: #a66c33;
+  --wood-face: #69371a;
+  --spot: #ffd447;
+  --cream: #fff3dc;
+  --paper: #f8edd4;
+  --staff: #dcc79c;
+  --ink: #2b1512;
+  --ink-soft: #63423a;
+  --drape: clamp(10px, calc((100vw - 360px) * .12 + 10px), 110px);
+  --move: 1;
+}
+@media (prefers-reduced-motion: reduce) { :root { --move: 0; } }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--curtain-deep); scroll-padding-bottom: 130px; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; overflow-x: clip;
+  display: flex; flex-direction: column;
+  background: var(--paper); color: var(--ink);
+  font: 400 16px/1.55 "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+main { flex: 1 0 auto; display: flex; flex-direction: column; }
+h1, h2, p, ul { margin: 0; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+.sr {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+:focus-visible { outline: 3px solid var(--spot); outline-offset: 3px; }
+.score :focus-visible, .notes :focus-visible { outline-color: var(--ink); }
+
+/* Sân khấu ------------------------------------------------------------- */
+.hall { position: relative; background: var(--back); color: var(--cream); padding-top: 44px; }
+.valance {
+  position: absolute; inset: 0 0 auto; height: 44px; z-index: 2; pointer-events: none;
+  background: radial-gradient(ellipse 50% 100% at 50% 0, var(--curtain) 88%, var(--spot) 89% 97%, transparent 98%) 50% 0 / 88px 38px repeat-x;
+}
+.drape {
+  position: absolute; top: 0; bottom: 0; width: var(--drape); z-index: 1; pointer-events: none;
+  background: repeating-linear-gradient(90deg, var(--curtain) 0 12px, var(--curtain-deep) 12px 20px);
+}
+.drape.left { left: 0; border-bottom-right-radius: 100% 45%; }
+.drape.right { right: 0; border-bottom-left-radius: 100% 45%; }
+
+.program {
+  position: relative; z-index: 3; text-align: center;
+  max-width: 760px; margin: 0 auto; padding: 20px calc(var(--drape) + 8px) 0;
+}
+h1 { font-weight: 800; font-size: clamp(32px, 6vw, 52px); line-height: 1.12; text-wrap: balance; letter-spacing: -.01em; }
+[data-state="result"] h1 { font-size: 32px; }
+.lede { margin-top: 12px; font-size: 18px; text-wrap: pretty; }
+
+.btn {
+  min-height: 48px; padding: 10px 22px; border: 0; border-radius: 8px;
+  background: var(--spot); color: var(--ink); font-weight: 600; text-align: center;
+}
+.btn:hover { background: #ffe07a; }
+.btn.quiet { background: var(--curtain-deep); color: var(--cream); box-shadow: inset 0 0 0 2px var(--cream); }
+.btn.quiet:hover { background: var(--curtain); }
+
+.drop { margin-top: 22px; padding: 22px 16px; border: 2px dashed var(--spot); border-radius: 12px; }
+.drop .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.drop .drag-hint { margin-bottom: 14px; font-weight: 600; }
+.drop .limits { margin-top: 14px; font-size: 15px; }
+@media (hover: none) { .drop .drag-hint { display: none; } }
+.error {
+  margin-top: 18px; padding: 12px 16px; border-radius: 8px;
+  background: var(--cream); color: #7a0f1c; font-weight: 600; text-align: left; overflow-wrap: anywhere;
+}
+
+.busy { margin-top: 22px; padding: 22px 0; }
+.filename { font-weight: 600; overflow-wrap: anywhere; }
+.busy .step { margin: 14px 0 8px; font-variant-numeric: tabular-nums; }
+.bar { height: 14px; border-radius: 7px; overflow: hidden; background: #2f060b; }
+.bar i { display: block; height: 100%; background: var(--spot); transform-origin: 0 50%; transform: scaleX(0); transition: transform .2s linear; }
+.busy .btn { margin-top: 20px; }
+
+.result-head { margin-top: 8px; }
+.now { margin-top: 8px; height: 4.7em; overflow: hidden; font-size: 17px; text-wrap: pretty; }
+.now b { font-weight: 600; color: var(--spot); }
+@media (min-width: 700px) { .now { height: 3.2em; } }
+.empty { padding: 28px 0 44px; font-size: 18px; font-weight: 600; }
+
+.stage { position: relative; }
+.riser {
+  --deck: 24px;
+  display: flex; justify-content: center; align-items: stretch;
+  background:
+    linear-gradient(var(--wood-line), var(--wood-line)) 0 calc(var(--scene) + 11px) / 100% 3px no-repeat,
+    repeating-linear-gradient(90deg, var(--wood) 0 78px, var(--wood-line) 78px 80px) 50% calc(var(--scene) - 12px) / 100% var(--deck) no-repeat,
+    linear-gradient(var(--wood-face), var(--wood-face)) 0 var(--scene) / 100% 100% no-repeat;
+}
+.spot {
+  --l: 0;
+  position: relative; display: block; width: var(--cw); padding: 0 0 12px; border: 0;
+  background: none; color: var(--cream); text-align: center;
+}
+button.spot:focus-visible { outline-offset: -4px; z-index: 2; border-radius: 8px; }
+.scene { position: relative; display: block; height: var(--scene); }
+.cone, .pool { position: absolute; background: var(--spot); pointer-events: none; will-change: opacity; }
+.cone {
+  top: 6px; bottom: 0; left: calc(50% - var(--size) * .56); width: calc(var(--size) * 1.12);
+  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); opacity: calc(var(--l) * .42);
+}
+.pool {
+  bottom: -9px; height: 18px; left: calc(50% - var(--size) * .56); width: calc(var(--size) * 1.12);
+  border-radius: 50%; opacity: calc(var(--l) * .85);
+}
+.lamp {
+  position: absolute; top: 0; left: calc(50% - 11px); width: 22px; height: 9px;
+  background: #2f060b; border-radius: 5px 5px 2px 2px;
+}
+.lamp::after {
+  content: ""; position: absolute; left: 3px; right: 3px; bottom: -3px; height: 4px; border-radius: 2px;
+  background: var(--spot); opacity: calc(.25 + var(--l) * .75);
+}
+.art {
+  position: absolute; bottom: -4px; left: calc(50% - var(--size) / 2); width: var(--size); height: var(--size);
+  opacity: calc(.4 + var(--l) * .6);
+  transform-origin: 50% 100%;
+  transform: translateY(calc(var(--l) * -3px * var(--move))) scale(calc(.94 + var(--l) * .08 * var(--move)));
+  will-change: transform, opacity;
+}
+.art svg { display: block; width: 100%; height: 100%; }
+.label { display: block; padding: 20px 4px 0; font-size: 15px; line-height: 1.3; font-weight: 600; }
+.label small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; }
+button.spot:hover .label { color: var(--spot); }
+.opening .riser { padding-bottom: 28px; }
+.opening .art, .opening .cone, .opening .pool { transition: opacity .4s; }
+@media (max-width: 700px) { .opening .extra { display: none; } }
+
+/* Bản nhạc -------------------------------------------------------------- */
+.score { padding: 32px 0 8px; }
+.wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+h2 { font-size: 24px; font-weight: 800; line-height: 1.25; }
+.score .hint { margin-top: 6px; color: var(--ink-soft); max-width: 65ch; }
+
+.tracks { --namew: 210px; --gap: 16px; position: relative; margin-top: 18px; touch-action: pan-y; }
+.row { display: grid; grid-template-columns: var(--namew) minmax(0, 1fr); column-gap: var(--gap); align-items: center; padding: 5px 0; }
+.rows { list-style: none; padding: 0; }
+.name { position: relative; z-index: 2; background: var(--paper); line-height: 1.3; }
+.name b { font-weight: 600; }
+.name span { color: var(--ink-soft); font-size: 15px; font-variant-numeric: tabular-nums; }
+.ticks { position: relative; height: 22px; font-size: 13px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.ticks span { position: absolute; top: 0; transform: translateX(-50%); }
+.ticks span:first-child { transform: none; }
+.strip {
+  position: relative; height: 44px; cursor: pointer; user-select: none; -webkit-user-select: none;
+  background: repeating-linear-gradient(var(--staff) 0 1px, transparent 1px 8px) 0 6px / 100% 33px no-repeat;
+}
+.strip canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.playhead { position: absolute; z-index: 1; top: 20px; bottom: 0; left: calc(var(--namew) + var(--gap)); right: 0; pointer-events: none; }
+.playhead i { position: absolute; inset: 0; border-left: 2px solid var(--ink); will-change: transform; }
+@media (max-width: 700px) {
+  .tracks { --namew: 0px; --gap: 0px; }
+  .row { grid-template-columns: minmax(0, 1fr); }
+  .name { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding-bottom: 2px; }
+}
+.honest { margin-top: 22px; max-width: 70ch; }
+
+.notes { padding: 24px 0 40px; }
+details { max-width: 70ch; }
+summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+details p { margin-top: 10px; }
+
+/* Thanh phát nhạc -------------------------------------------------------- */
+.player { position: sticky; bottom: 0; z-index: 10; background: var(--ink); color: var(--cream); padding: 4px 0 8px; }
+.player .wrap { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; }
+.player input[type=range] { accent-color: var(--spot); height: 44px; margin: 0; min-width: 0; cursor: pointer; }
+#seek { flex: 1 0 100%; width: 100%; }
+#play { width: 52px; height: 52px; flex: none; border: 0; border-radius: 50%; background: var(--spot); color: var(--ink); display: grid; place-items: center; padding: 0; }
+#play:hover { background: #ffe07a; }
+#play svg { width: 26px; height: 26px; }
+#play .pause, #play.on .play { display: none; }
+#play.on .pause { display: block; }
+.time { font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 15px; }
+.vol { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.vol svg { width: 20px; height: 20px; flex: none; }
+#volume { width: clamp(56px, 16vw, 120px); }
+#another { min-height: 44px; padding: 8px 12px; font-size: 15px; background: none; }
+#playError { flex: 1 0 100%; font-size: 15px; font-weight: 600; color: var(--spot); }
+@media (min-width: 860px) {
+  .player .wrap { flex-wrap: wrap; }
+  #seek { flex: 1 1 0; width: auto; order: 1; }
+  .vol { margin-left: 0; order: 2; }
+  #another { order: 3; }
+  #playError { order: 4; }
+}
+
+.drop-banner {
+  position: fixed; inset: 0 0 auto; z-index: 20; padding: 18px 16px; text-align: center;
+  background: var(--spot); color: var(--ink); font-weight: 600; font-size: 18px; pointer-events: none;
+}
+noscript p { padding: 16px; font-weight: 600; }
+</style>
+</head>
+<body data-state="start">
+<main>
+  <section class="hall">
+    <div class="valance"></div><div class="drape left"></div><div class="drape right"></div>
+
+    <div class="program">
+      <h1>Nhạc cụ nào đang chơi?</h1>
+
+      <div id="startPanel">
+        <p class="lede">Đưa vào một bài nhạc. Trang sẽ nghe và thắp đèn cho từng nhạc cụ đúng lúc nó chơi.</p>
+        <p class="error" id="error" role="alert" hidden></p>
+        <div class="drop">
+          <p class="drag-hint">Kéo tệp nhạc thả vào đây, hoặc</p>
+          <div class="actions">
+            <button type="button" class="btn" id="choose">Chọn tệp nhạc</button>
+            <button type="button" class="btn quiet" id="sample" hidden>Nghe bài mẫu</button>
+          </div>
+          <p class="limits">Nhận mp3, wav, m4a, ogg, flac… dài tối đa 30 phút. Tệp không rời khỏi máy của bạn.</p>
+        </div>
+      </div>
+
+      <div id="busyPanel" class="busy" hidden>
+        <p class="filename" data-filename></p>
+        <p class="step"><span id="stepText">Đang đọc tệp…</span> <span id="stepPct"></span></p>
+        <div class="bar" id="bar" role="progressbar" aria-label="Tiến độ phân tích" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+        <button type="button" class="btn quiet" id="cancel">Hủy</button>
+      </div>
+
+      <div id="resultPanel" class="result-head" hidden>
+        <p class="filename" data-filename></p>
+        <p class="now" id="now"><span id="nowLabel"></span> <b id="nowNames"></b></p>
+        <p class="empty" id="empty" hidden>Không nhận ra nhạc cụ nào đủ rõ trong bài này. Bạn vẫn nghe bài nhạc được như thường.</p>
+      </div>
+    </div>
+
+    <div id="opening" class="stage opening" aria-hidden="true"></div>
+    <div id="stage" class="stage" role="group" aria-label="Các nhạc cụ trong bài" hidden></div>
+  </section>
+
+  <section class="score" id="score" hidden>
+    <div class="wrap">
+      <h2>Nhạc cụ nào chơi lúc nào</h2>
+      <p class="hint" id="scoreHint">Số phần trăm là phần bài có nhạc cụ đó. Bấm hoặc kéo trên dòng kẻ để tua, chạm vào một nhạc cụ trên sân khấu để nhảy tới đoạn kế tiếp của nó.</p>
+      <div class="tracks" id="tracks">
+        <div class="row"><div class="name"></div><div class="ticks" id="ticks" aria-hidden="true"></div></div>
+        <div class="row"><div class="name"><b>Cả bài</b> <span>độ to nhỏ</span></div><div class="strip" data-strip="all"><canvas aria-hidden="true"></canvas></div></div>
+        <ul class="rows" id="rows"></ul>
+        <div class="playhead" aria-hidden="true"><i id="playhead"></i></div>
+      </div>
+      <p class="honest" id="unsure" hidden><b>Bài này máy nghe không chắc.</b> Các nhạc cụ hòa vào nhau nhiều, nên bạn chỉ nên xem kết quả để tham khảo.</p>
+      <p class="honest">Đây là bản thử đầu tiên. Kết quả có thể sai hoặc thiếu, nhất là khi nhiều nhạc cụ chơi cùng lúc. Nhạc cụ dân tộc Việt Nam như đàn tranh, đàn bầu, sáo trúc chưa được nhận ra riêng và có thể hiện thành một nhạc cụ gần giống.</p>
+    </div>
+  </section>
+
+  <section class="notes">
+    <div class="wrap">
+      <details>
+        <summary>Trang này nghe nhạc thế nào?</summary>
+        <p>Mọi việc chạy ngay trong trình duyệt của bạn. Tệp nhạc không được tải lên đâu cả.</p>
+        <p>Trang dùng YAMNet, một mô hình nhận biết âm thanh mở của Google. Đây là bản thử đầu tiên, mô hình có thể được thay sau.</p>
+        <p>Mỗi lần nó nghe khoảng một giây nhạc rồi đoán trong đó có những nhạc cụ nào. Vì vậy đèn có thể sáng hoặc tắt lệch tới nửa giây.</p>
+        <p>Những nhạc cụ có tiếng giống nhau dễ bị nhầm với nhau, và tiếng nhỏ dễ bị tiếng to che mất.</p>
+        <p>Trống, guitar, sáo và saxophone chơi rõ thường được nhận ra tốt nhất. Bài phối dày, có nhiều nhạc cụ điện tử, thì dễ bị sót.</p>
+      </details>
+      <noscript><p>Trang này cần JavaScript để chạy. Bạn bật JavaScript rồi tải lại trang nhé.</p></noscript>
+    </div>
+  </section>
+</main>
+
+<div class="player" id="player" role="region" aria-label="Phát nhạc" hidden>
+  <div class="wrap">
+    <input type="range" id="seek" min="0" max="1" step="0.05" value="0" aria-label="Vị trí trong bài">
+    <button type="button" id="play" aria-label="Phát">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M7 4L20 12L7 20Z" fill="currentColor"/><path class="pause" d="M6 4H10V20H6ZM14 4H18V20H14Z" fill="currentColor"/></svg>
+    </button>
+    <span class="time"><span id="cur">0:00</span> / <span id="dur">0:00</span></span>
+    <label class="vol">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9H7L12 5V19L7 15H3Z" fill="currentColor"/><path d="M15 9Q17 12 15 15M18 6Q22 12 18 18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <span class="sr">Âm lượng</span>
+      <input type="range" id="volume" min="0" max="1" step="0.05" value="1">
+    </label>
+    <button type="button" class="btn quiet" id="another">Chọn bài khác</button>
+    <p id="playError" role="alert" hidden></p>
+  </div>
+</div>
+
+<div class="drop-banner" id="dropBanner" hidden>Thả tệp ra để nghe bài này</div>
+<p class="sr" id="status" role="status"></p>
+<input type="file" id="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.flac" hidden aria-label="Tệp nhạc">
+<audio id="audio" preload="auto" hidden></audio>
+
+<script src="instruments.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
