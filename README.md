@@ -20,7 +20,7 @@ Không có bước build. Mọi đường dẫn đều tương đối nên chạ
 
 | Tệp | Việc |
 | --- | --- |
-| `index.html`, `app.js`, `instruments.js` | Giao diện, trình phát, dòng thời gian, 17 hình vẽ |
+| `index.html`, `app.js`, `instruments.js` | Giao diện (nền trắng, một màu nhấn xanh, có bản tối), trình phát, dòng thời gian, 17 hình vẽ |
 | `worker.js` | Chạy phân tích ở luồng riêng, chọn mô hình ở dòng `DETECTOR` |
 | `postprocess.js` | Biến điểm thô thành lúc bật, lúc tắt và độ sáng, không phụ thuộc mô hình |
 | `detectors/yamnet/` | Mô hình đang dùng |

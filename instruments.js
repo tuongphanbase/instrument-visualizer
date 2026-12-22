@@ -28,21 +28,11 @@
     vocal: {
       name: 'Giọng hát', color: '#c2263a',
       svg: svg(
-        // người hát
-        '<path d="M34 118Q36 74 58 70Q82 74 86 118Z" fill="#e2495b"/>' +
-        '<path d="M50 72Q58 82 68 72L64 62H53Z" fill="#d9966b"/>' +
-        '<path d="M36 40Q34 12 60 12Q86 14 82 44Q84 62 78 68Q72 60 74 40L42 38Q40 58 36 66Q30 56 36 40Z" fill="#3a211c"/>' +
-        '<ellipse cx="58" cy="43" rx="17.5" ry="21" fill="#eab088"/>' +
-        '<path d="M40 38Q42 20 60 20Q76 22 76 42Q66 38 62 28Q54 38 40 38Z" fill="#3a211c"/>' +
-        '<path d="M46 42q4 -4 8 0M63 42q4 -4 8 0" stroke="#3a211c" stroke-width="2" fill="none" stroke-linecap="round"/>' +
-        '<ellipse cx="57" cy="54" rx="5" ry="5.5" fill="#7d1520"/>' +
         // micro trên chân
-        '<path d="M26 66V116" stroke="#cfd3d8" stroke-width="3"/><path d="M12 117H40" stroke="#cfd3d8" stroke-width="4" stroke-linecap="round"/>' +
-        '<path d="M24 71L38 61" stroke="#241719" stroke-width="7" stroke-linecap="round"/>' +
-        '<circle cx="40" cy="59" r="7" fill="#cfd3d8"/><path d="M35 57l8 7M38 53l8 7" stroke="#7d8790" stroke-width="1.2"/>' +
-        // cánh tay cầm chân micro
-        '<path d="M44 84Q36 98 27 88" stroke="#eab088" stroke-width="7" fill="none" stroke-linecap="round"/>' +
-        '<path d="M50 78Q45 86 41 92" stroke="#e2495b" stroke-width="10" fill="none" stroke-linecap="round"/>')
+        '<path d="M60 56V112" stroke="#8b929c" stroke-width="5"/><path d="M34 113H86" stroke="#4a4f59" stroke-width="8" stroke-linecap="round"/>' +
+        '<path d="M36 34V40Q36 62 60 62Q84 62 84 40V34" stroke="#4a4f59" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+        '<rect x="44" y="6" width="32" height="48" rx="16" fill="#c4c9d1"/><path d="M44 32H76V38Q76 54 60 54Q44 54 44 38Z" fill="#5d636e"/>' +
+        '<path d="M50 14H70M47 20H73M46 26H74" stroke="#7d8490" stroke-width="2.5" stroke-linecap="round"/>')
     },
 
     drums: {

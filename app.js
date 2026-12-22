@@ -1,4 +1,4 @@
-/* Giao diện: nhận tệp nhạc, giao cho worker.js phân tích, rồi thắp đèn sân khấu theo tiếng nhạc. */
+/* Giao diện: nhận tệp nhạc, giao cho worker.js phân tích, rồi cho từng ô nhạc cụ sáng lên theo tiếng nhạc. */
 (function () {
   'use strict';
 
@@ -37,8 +37,8 @@
     $('startPanel').hidden = state !== 'start';
     $('busyPanel').hidden = state !== 'busy';
     $('resultPanel').hidden = state !== 'result';
-    $('opening').hidden = state === 'result';
-    $('stage').hidden = state !== 'result';
+    $('openingPanel').hidden = state !== 'start';
+    $('another').hidden = state !== 'result';
     $('score').hidden = state !== 'result';
     $('player').hidden = state !== 'result';
   }
@@ -63,8 +63,6 @@
     setState('start');
     $('error').textContent = message || '';
     $('error').hidden = !message;
-    lightOpening(null);
-    layoutAll();
     $('choose').focus();
     if (message) window.scrollTo(0, 0);
   }
@@ -165,7 +163,6 @@
     $('stepPct').textContent = percentText || '';
     $('bar').setAttribute('aria-valuenow', Math.round(value * 100));
     $('bar').firstElementChild.style.transform = 'scaleX(' + value.toFixed(3) + ')';
-    lightOpening(value);
   }
 
   function analyze(pcm, id) {
@@ -192,7 +189,6 @@
     $('error').hidden = true;
     document.querySelectorAll('[data-filename]').forEach((el) => { el.textContent = file.name || 'Bài nhạc'; });
     setState('busy');
-    layoutAll();
     showProgress('Đang đọc tệp…', 0.02);
     $('cancel').focus();
     window.scrollTo(0, 0);
@@ -226,82 +222,21 @@
     }
   }
 
-  /* ---------- Vẽ sân khấu ---------- */
+  /* ---------- Các ô nhạc cụ ---------- */
 
-  function makeSpot(id, tag, withLabel) {
+  function makeSpot(id, tag, jumps) {
     const info = INSTRUMENTS[id];
     const el = document.createElement(tag);
     el.className = 'spot';
     el.dataset.id = id;
     // Chuỗi HTML này chỉ gồm nội dung viết sẵn trong instruments.js
-    el.innerHTML = '<span class="scene"><span class="cone"></span><span class="lamp"></span><span class="pool"></span>' +
-      '<span class="art">' + info.svg + '</span></span>' +
-      (withLabel ? '<span class="label">' + info.name + (info.note ? '<small>' + info.note + '</small>' : '') +
-        '<span class="sr">. Nhảy tới đoạn kế tiếp</span></span>' : '');
+    el.innerHTML = '<span class="art">' + info.svg + '</span><span class="label">' + info.name +
+      (info.note ? '<small>' + info.note + '</small>' : '') + (jumps ? '<span class="sr">. Nhảy tới đoạn kế tiếp</span>' : '') +
+      '</span><span class="meter"><i></i></span>';
     return el;
   }
 
-  // Chia đều nhạc cụ vào các bậc sân khấu, hàng đầu đông hơn nếu lẻ
-  function layoutStage(stage, spots, oneRow) {
-    const total = document.documentElement.clientWidth || 360;
-    const drape = document.querySelector('.drape').offsetWidth || 10;
-    const width = (stage.clientWidth || total) - (total > 700 ? drape * 1.5 : drape * 2);
-    const n = spots.length;
-    if (!n) { stage.replaceChildren(); return; }
-    const perRow = oneRow ? n : clamp(Math.floor(width / 112), 2, 7);
-    const rows = Math.ceil(n / perRow);
-    const most = Math.ceil(n / rows);
-    const cw = Math.min(Math.floor(width / most), n <= 2 ? 300 : 230);
-    const largest = oneRow ? 190 : rows === 1 ? 230 : total > 700 ? 150 : 104;
-    const size = Math.min(cw - 6, largest);
-    stage.style.setProperty('--cw', cw + 'px');
-    stage.style.setProperty('--size', size + 'px');
-    stage.style.setProperty('--scene', Math.round(size * 1.12 + 24) + 'px');
-
-    if (stage.children.length === rows && stage.children[0].children.length === most) return;
-    const focused = document.activeElement;
-    const extra = n % rows, base = Math.floor(n / rows);
-    const list = [];
-    for (let r = 0, i = 0; r < rows; r++) {
-      const riser = document.createElement('div');
-      riser.className = 'riser';
-      const count = base + (r < extra ? 1 : 0);
-      riser.append(...spots.slice(i, i + count));
-      i += count;
-      list.push(riser);
-    }
-    stage.replaceChildren(...list);
-    if (stage.contains(focused)) focused.focus({ preventScroll: true });
-  }
-
-  /* Sân khấu ở màn hình đầu: vài nhạc cụ, vài ngọn đèn */
-  const OPENING = [['strings', 0], ['sax', 0.9, 'extra'], ['piano', 0], ['vocal', 1], ['drums', 0, 'extra'], ['acgtr', 0.9], ['brass', 0, 'extra']];
-  const openingSpots = OPENING.map(([id, level, cls]) => {
-    const el = makeSpot(id, 'div', false);
-    if (cls) el.classList.add(cls);
-    el.style.setProperty('--l', level);
-    return el;
-  });
-
-  // value null: đèn như lúc đầu; 0..1: đèn sáng dần từ trái sang theo tiến độ
-  function lightOpening(value) {
-    openingSpots.forEach((el, i) => {
-      const l = value === null ? OPENING[i][1] : clamp(value * openingSpots.length - i, 0, 1);
-      el.style.setProperty('--l', l.toFixed(2));
-    });
-  }
-
-  function layoutAll() {
-    if (!$('opening').hidden) {
-      const small = (document.documentElement.clientWidth || 360) <= 700;
-      const visible = openingSpots.filter((el) => !small || !el.classList.contains('extra'));
-      layoutStage($('opening'), visible, true);
-    }
-    if (song) {
-      layoutStage($('stage'), song.list.map((x) => x.spot), false);
-      drawTimeline();
-    }
-  }
+  $('opening').replaceChildren(...Object.keys(INSTRUMENTS).map((id) => makeSpot(id, 'div', false)));
 
   /* ---------- Kết quả ---------- */
 
@@ -318,10 +253,10 @@
       spot.type = 'button';
       const row = document.createElement('li');
       row.className = 'row';
-      row.innerHTML = '<div class="name"><b></b> <span></span></div><div class="strip"><canvas aria-hidden="true"></canvas></div>';
-      row.querySelector('b').textContent = info.name;
-      row.querySelector('span').textContent = percent(data.share) + ' bài';
-      const item = { id: data.id, info, data, spot, row, canvas: row.querySelector('canvas'), shown: 0, set: -1 };
+      row.innerHTML = '<div class="name"></div><span class="chip">Nghỉ</span><div class="strip"><canvas aria-hidden="true"></canvas></div><div class="share"></div>';
+      row.querySelector('.name').textContent = info.name;
+      row.querySelector('.share').textContent = percent(data.share);
+      const item = { id: data.id, info, data, spot, row, chip: row.querySelector('.chip'), canvas: row.querySelector('canvas'), shown: 0, set: -1, lit: false };
       spot.addEventListener('click', (e) => {
         jumpToNext(item);
         if (e.detail) spot.blur(); // bấm bằng chuột: trả phím cách lại cho nút phát
@@ -331,7 +266,10 @@
     song = { result, list, nowText: null, nowAt: -1e9 };
 
     $('rows').replaceChildren(...list.map((x) => x.row));
-    $('stage').replaceChildren();
+    $('stage').replaceChildren(...list.map((x) => x.spot));
+    $('stage').hidden = list.length === 0;
+    $('factLength').textContent = time(result.duration);
+    $('factCount').textContent = list.length;
     $('empty').hidden = list.length > 0;
     $('unsure').hidden = !(result.unsure && list.length);
     $('now').hidden = list.length === 0;
@@ -340,7 +278,7 @@
     $('seek').max = result.duration;
     $('dur').textContent = time(result.duration);
     setState('result');
-    layoutAll();
+    drawTimeline();
     paint(true);
     $('status').textContent = list.length ? 'Đã nghe xong, nhận ra ' + list.length + ' nhạc cụ.' : 'Đã nghe xong, không nhận ra nhạc cụ nào đủ rõ.';
     $('play').focus({ preventScroll: true });
@@ -377,6 +315,12 @@
       if (value !== item.set) {
         item.set = value;
         item.spot.style.setProperty('--l', value);
+      }
+      if (item.on !== item.lit) {
+        item.lit = item.on;
+        item.spot.classList.toggle('on', item.on);
+        item.row.classList.toggle('on', item.on);
+        item.chip.textContent = item.on ? 'Đang chơi' : 'Nghỉ';
       }
     }
 
@@ -504,8 +448,9 @@
   function drawTimeline() {
     if (!song) return;
     const { duration, envelope } = song.result;
-    drawStrip(document.querySelector('[data-strip="all"] canvas'), envelope, '#5b3a30');
-    for (const item of song.list) drawStrip(item.canvas, item.data.level, item.info.color);
+    const css = getComputedStyle(document.documentElement), color = (name) => css.getPropertyValue(name).trim() || '#1a4fe0';
+    drawStrip(document.querySelector('[data-strip="all"] canvas'), envelope, color('--soft'));
+    for (const item of song.list) drawStrip(item.canvas, item.data.level, color('--accent'));
 
     const width = $('ticks').clientWidth || 320;
     const steps = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600];
@@ -600,17 +545,19 @@
 
   /* ---------- Khởi động ---------- */
 
-  layoutAll();
   if (window.ResizeObserver) {
     let queued = false;
     new ResizeObserver(() => {
       if (queued) return;
       queued = true;
-      requestAnimationFrame(() => { queued = false; layoutAll(); });
+      requestAnimationFrame(() => { queued = false; drawTimeline(); });
     }).observe(document.querySelector('main'));
   } else {
-    window.addEventListener('resize', layoutAll);
+    window.addEventListener('resize', drawTimeline);
   }
+  // Đổi giao diện sáng tối thì vẽ lại dòng thời gian theo màu mới
+  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', drawTimeline);
+  new MutationObserver(drawTimeline).observe(document.documentElement, { attributeFilter: ['data-theme'] });
 
   // #demo hoặc ?demo: xem thử giao diện với kết quả giả, không cần worker
   if (location.hash === '#demo' || /[?&]demo\b/.test(location.search)) {
