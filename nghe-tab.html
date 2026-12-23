@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Nghe trực tiếp từ link YouTube</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f7f9; --panel: #ffffff; --head: #fafbfc; --line: #e4e7ec; --field: #d0d5dd;
+  --ink: #101828; --soft: #5a6478; --idle: #eef0f4;
+  --accent: #1a4fe0; --accent-hover: #1541bd; --on-accent: #ffffff; --tint: #edf2ff; --tint-line: #b3c6fb; --tint-ink: #173fb5;
+  --bad: #b42318; --bad-tint: #fef3f2;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0d1016; --panel: #151922; --head: #191e28; --line: #282e3b; --field: #3b4354;
+    --ink: #e9ecf2; --soft: #9da6b8; --idle: #242a36;
+    --accent: #7fa0ff; --accent-hover: #9bb5ff; --on-accent: #0b1330; --tint: #1b2747; --tint-line: #3c56a6; --tint-ink: #b9cbff;
+    --bad: #ff9c92; --bad-tint: #3a1a18;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d1016; --panel: #151922; --head: #191e28; --line: #282e3b; --field: #3b4354;
+  --ink: #e9ecf2; --soft: #9da6b8; --idle: #242a36;
+  --accent: #7fa0ff; --accent-hover: #9bb5ff; --on-accent: #0b1330; --tint: #1b2747; --tint-line: #3c56a6; --tint-ink: #b9cbff;
+  --bad: #ff9c92; --bad-tint: #3a1a18;
+}
+
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html { scroll-padding: 72px 0 130px; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; overflow-x: clip; display: flex; flex-direction: column;
+  background: var(--bg); color: var(--ink);
+  font: 400 15px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+main { flex: 1 0 auto; width: 100%; max-width: 1200px; margin: 0 auto; padding: 24px; }
+h1, h2, p, ul { margin: 0; }
+button, input { font: inherit; }
+button { cursor: pointer; color: inherit; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.soft { color: var(--soft); }
+
+/* Thanh trên cùng */
+.top { position: sticky; top: 0; z-index: 10; background: var(--panel); border-bottom: 1px solid var(--line); }
+.top .in { max-width: 1200px; margin: 0 auto; padding: 0 24px; height: 56px; display: flex; align-items: center; gap: 10px; }
+.top svg { width: 24px; height: 24px; flex: none; color: var(--accent); }
+h1 { font-size: 16px; font-weight: 600; white-space: nowrap; }
+.top .btn { margin-left: auto; flex: none; }
+
+.btn {
+  min-height: 40px; padding: 8px 16px; border: 1px solid var(--accent); border-radius: 8px;
+  background: var(--accent); color: var(--on-accent); font-weight: 600; text-align: center;
+}
+.btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn.quiet { background: var(--panel); color: var(--ink); border-color: var(--field); }
+.btn.quiet:hover { background: var(--idle); }
+@media (hover: none) { .btn { min-height: 44px; } }
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.panel + .panel { margin-top: 16px; }
+.panel > header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+h2 { font-size: 16px; font-weight: 600; }
+
+/* Các ô nhạc cụ */
+.stage { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 16px 20px 20px; }
+.spot {
+  --l: 0;
+  position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; padding: 14px 10px 16px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); text-align: center; overflow: hidden;
+}
+button.spot:hover { border-color: var(--field); }
+.art { display: block; width: 88px; height: 88px; opacity: calc(.42 + var(--l) * .58); }
+/* Hình chỉ còn sáng tối, để màu duy nhất trên trang là màu "đang chơi" */
+.art svg { display: block; width: 100%; height: 100%; filter: grayscale(1); }
+.label { display: block; margin-top: 10px; font-size: 14px; line-height: 1.35; font-weight: 600; }
+.label small { display: block; font-size: 13px; font-weight: 400; color: var(--soft); }
+.meter { position: absolute; inset: auto 0 0; height: 4px; background: var(--idle); }
+.meter i { position: absolute; inset: 0; background: var(--accent); transform-origin: 0 50%; transform: scaleX(var(--l)); }
+.spot.on { background: var(--tint); border-color: var(--tint-line); }
+.spot.on .label { color: var(--tint-ink); }
+.spot.on .meter { background: var(--tint-line); }
+#opening { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+#opening .art { width: 60px; height: 60px; opacity: .85; }
+#opening .label { font-weight: 500; }
+#opening .meter { display: none; }
+
+/* Tiến độ tách bài */
+.refine { padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--head); font-size: 14px; }
+.refine p { display: flex; gap: 12px; justify-content: space-between; }
+.refine .bar { margin-top: 8px; }
+#refinePct { font-variant-numeric: tabular-nums; color: var(--soft); }
+
+/* Riêng trang nghe trực tiếp */
+.top a { margin-left: auto; color: var(--soft); font-size: 14px; white-space: nowrap; }
+.pad { padding: 20px; }
+.linkbar { display: flex; flex-wrap: wrap; gap: 10px; }
+.linkbar label { flex: 1 1 100%; font-weight: 600; }
+.linkbar input { flex: 1 1 260px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--field); border-radius: 8px; background: var(--panel); color: var(--ink); }
+.note { margin-top: 10px; font-size: 14px; color: var(--soft); max-width: 75ch; }
+.error { margin-top: 14px; padding: 12px 16px; border-radius: 8px; background: var(--bad-tint); color: var(--bad); font-weight: 500; }
+.live { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.player { aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--idle); }
+.player iframe { display: block; width: 100%; height: 100%; border: 0; }
+.how { margin: 0 0 16px; padding-left: 20px; }
+.how li + li { margin-top: 4px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.now { margin-top: 14px; min-height: 48px; }
+.now b { font-weight: 600; color: var(--tint-ink); }
+.art { transition: opacity .12s linear; }
+.meter i { transition: transform .12s linear; }
+.rows { list-style: none; margin: 0; padding: 0 20px 16px; }
+.rows li { display: grid; grid-template-columns: 150px minmax(0, 1fr) 48px; gap: 14px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-weight: 500; }
+.rows li:first-child { border-top: 0; }
+.line { position: relative; height: 14px; border-radius: 3px; background: var(--idle); overflow: hidden; }
+.line i { position: absolute; top: 0; bottom: 0; min-width: 2px; background: var(--accent); }
+.rows .pct { text-align: right; color: var(--soft); font-variant-numeric: tabular-nums; }
+#summary header span { margin-left: auto; color: var(--soft); font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) { .live { grid-template-columns: minmax(0, 1fr); } .rows li { grid-template-columns: 110px minmax(0, 1fr) 44px; } main { padding: 16px; } }
+@media (prefers-reduced-motion: reduce) { .art, .meter i { transition: none; } }
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5V14.5M8 5V19M12 8V16M16 3.5V20.5M20 9.5V14.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>
+  <h1>Nghe trực tiếp từ link</h1>
+  <a href="./">Dùng tệp nhạc</a>
+</div></div>
+<main>
+  <section class="panel pad">
+    <form class="linkbar" id="form" novalidate>
+      <label for="link">Dán link YouTube</label>
+      <input id="link" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://www.youtube.com/watch?v=…">
+      <button type="submit" class="btn" id="openBtn">Mở nhạc</button>
+    </form>
+    <p class="note">Trang không tải nhạc về. Trình duyệt sẽ hỏi bạn có cho trang nghe tiếng của tab không, và tiếng chỉ được xử lý trên máy bạn.</p>
+    <p class="error" id="error" role="alert" hidden></p>
+  </section>
+
+  <section class="panel pad" id="livePanel" hidden>
+    <div class="live" id="liveGrid">
+      <div class="player" id="player"></div>
+      <div>
+        <ol class="how" id="how"></ol>
+        <div class="actions">
+          <button type="button" class="btn quiet" id="popup" hidden>Mở nhạc ở cửa sổ riêng</button>
+          <button type="button" class="btn" id="listen">Nghe</button>
+          <span class="soft" id="note"></span>
+        </div>
+        <p class="now" id="now" aria-live="off"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="stagePanel" hidden>
+    <div class="stage" id="stage"></div>
+  </section>
+
+  <section class="panel" id="summary" hidden>
+    <header><h2>Vừa nghe được</h2><span id="length"></span></header>
+    <ul class="rows" id="rows"></ul>
+  </section>
+</main>
+<script src="instruments.js"></script>
+<script src="nghe-tab.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const HOW = {
+    embed: ['Bấm <b>Nghe</b>.', 'Trong hộp thoại, giữ công tắc chia sẻ âm thanh của tab ở trạng thái bật.', 'Bấm <b>Chia sẻ</b>. Nhạc sẽ tự phát, nếu không thì bạn bấm phát trong khung video.'],
+    window: ['Bấm <b>Mở nhạc ở cửa sổ riêng</b> và cho nhạc phát.', 'Quay lại đây, bấm <b>Nghe</b>.', 'Trong hộp thoại, chọn đúng tab đang phát nhạc, bật chia sẻ âm thanh của tab rồi bấm <b>Chia sẻ</b>.'],
+  };
+  const time = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  const spots = {};
+  $('stage').replaceChildren(...Object.keys(INSTRUMENTS).map((id) => {
+    const info = INSTRUMENTS[id], el = spots[id] = document.createElement('div');
+    el.className = 'spot';
+    el.innerHTML = '<span class="art">' + info.svg + '</span><span class="label">' + info.name + '</span><span class="meter"><i></i></span>';
+    return el;
+  }));
+
+  function showError(text) { $('error').textContent = text || ''; $('error').hidden = !text; }
+  function light(levels) {
+    for (const id in spots) {
+      const v = levels[id] || 0;
+      spots[id].style.setProperty('--l', v ? (0.45 + 0.55 * v).toFixed(2) : 0);
+      spots[id].classList.toggle('on', v > 0);
+    }
+  }
+  function layout(mode) {
+    $('player').hidden = mode !== 'embed';
+    $('liveGrid').style.gridTemplateColumns = mode === 'embed' ? '' : 'minmax(0, 1fr)';
+    $('popup').hidden = mode !== 'window';
+    $('how').innerHTML = HOW[mode].map((x) => '<li>' + x + '</li>').join('');
+  }
+
+  let nowAt = -1e9;
+  const live = NgheTab.create({
+    onState(state) {
+      $('livePanel').hidden = $('stagePanel').hidden = state === 'idle';
+      $('listen').textContent = state === 'listening' ? 'Dừng nghe' : 'Nghe';
+      $('listen').disabled = state === 'asking';
+      $('how').hidden = state === 'listening';
+      $('note').textContent = state === 'asking' ? 'Đang chờ bạn cho phép…' : '';
+      nowAt = -1e9;
+      if (state !== 'listening') { light({}); $('now').textContent = ''; }
+    },
+    onMode: (mode) => { if (mode) layout(mode); },
+    onFrame(f) {
+      light(f.levels);
+      if (performance.now() - nowAt < 400) return;
+      nowAt = performance.now();
+      const names = Object.keys(f.levels).map((id) => INSTRUMENTS[id].name).join(' · ');
+      const lead = document.createElement('span'), b = document.createElement('b');
+      lead.textContent = f.listening ? (names ? 'Đang chơi: ' : 'Đang nghe, chưa rõ nhạc cụ nào.') : 'Đang tải phần nhận nhạc cụ…';
+      b.textContent = names;
+      $('now').replaceChildren(lead, b, names && f.unsure ? ' (chưa chắc)' : '');
+    },
+    onSilent: (yes) => { $('note').textContent = yes ? 'Chưa nghe thấy tiếng nào. Bạn xem nhạc có đang phát không, và có chọn đúng tab không.' : ''; },
+    onResult(r) {
+      if (r.duration < 3) return;
+      $('summary').hidden = false;
+      $('length').textContent = 'Đã nghe ' + time(r.duration);
+      $('rows').replaceChildren(...(r.instruments.length ? r.instruments.map((x) => {
+        const li = document.createElement('li');
+        li.innerHTML = '<span></span><div class="line"></div><span class="pct"></span>';
+        li.children[0].textContent = INSTRUMENTS[x.id].name;
+        li.children[2].textContent = Math.round(x.share * 100) + '%';
+        for (const [a, b] of x.segments) {
+          const i = document.createElement('i');
+          i.style.left = a / r.duration * 100 + '%';
+          i.style.width = (b - a) / r.duration * 100 + '%';
+          li.children[1].append(i);
+        }
+        return li;
+      }) : [Object.assign(document.createElement('p'), { textContent: 'Chưa nhận ra nhạc cụ nào đủ rõ.' })]));
+    },
+    onError: (e) => showError(e.message),
+  });
+
+  $('form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    showError('');
+    $('summary').hidden = true;
+    const mode = live.open($('link').value, $('player'));
+    if (mode) layout(mode);
+    const can = NgheTab.support();
+    if (mode && !can.ok) showError(can.message);
+  });
+  $('popup').addEventListener('click', () => live.openWindow());
+  $('listen').addEventListener('click', () => {
+    showError('');
+    if (live.state === 'listening') live.stop(); else { $('summary').hidden = true; live.start(); }
+  });
+  const can = NgheTab.support();
+  if (!can.ok) showError(can.message);
+})();
+</script>
+</body>
+</html>

@@ -112,6 +112,11 @@ button.spot:hover { border-color: var(--field); }
 #opening .label { font-weight: 500; }
 #opening .meter { display: none; }
 
+/* Tiến độ tách bài */
+.refine { padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--head); font-size: 14px; }
+.refine p { display: flex; gap: 12px; justify-content: space-between; }
+.refine .bar { margin-top: 8px; }
+#refinePct { font-variant-numeric: tabular-nums; color: var(--soft); }
 /* Dải số liệu và dòng "đang chơi" */
 .facts { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-left: auto; font-variant-numeric: tabular-nums; }
 .facts span { color: var(--soft); font-size: 14px; }
@@ -182,6 +187,7 @@ noscript p { padding: 16px 0; font-weight: 600; }
   .spot { padding: 10px 4px 14px; }
   .art { width: 64px; height: 64px; }
   .label { font-size: 13px; }
+  .refine { padding: 12px 14px; }
   .now { padding: 10px 14px 0; min-height: 78px; }
   .score .hint, .honest, details { padding-left: 14px; padding-right: 14px; }
   .row { grid-template-columns: minmax(0, 1fr) auto var(--sharew); padding: 8px 14px 4px; row-gap: 2px; }
@@ -194,7 +200,20 @@ noscript p { padding: 16px 0; font-weight: 600; }
   #seek { flex: 1 0 100%; order: 0; }
   .vol { margin-left: auto; }
 }
+/* Từng phần của bài */
+.parts-top { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 20px; }
+.part { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; padding: 10px 20px; border-top: 1px solid var(--line); }
+.part .name small { display: block; font-weight: 400; font-size: 13px; color: var(--soft); }
+.part .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.part .toggle { min-width: 96px; }
+.btn[aria-pressed="true"] { background: var(--tint); border-color: var(--tint-line); color: var(--tint-ink); }
+.btn:disabled { opacity: .5; cursor: default; }
+.part.off .name { color: var(--soft); }
+.intro .other { margin-top: 16px; }
+.intro .other a { color: var(--accent); font-weight: 500; }
+@media (max-width: 760px) { .parts-top, .part { padding-left: 14px; padding-right: 14px; } .part { grid-template-columns: minmax(0, 1fr); } }
 </style>
+<link rel="stylesheet" href="hop-am/hop-am.css">
 </head>
 <body data-state="start">
 <div class="top"><div class="in">
@@ -215,6 +234,7 @@ noscript p { padding: 16px 0; font-weight: 600; }
         </div>
         <p class="limits">Nhận mp3, wav, m4a, ogg, flac… dài tối đa 30 phút. Tệp không rời khỏi máy của bạn.</p>
       </div>
+      <p class="other" id="liveLink" hidden><a href="nghe-tab.html">Nghe trực tiếp từ link YouTube</a> <span class="soft">(thử nghiệm, cần Chrome hoặc Edge trên máy tính)</span></p>
     </div>
   </section>
 
@@ -237,11 +257,26 @@ noscript p { padding: 16px 0; font-weight: 600; }
       <h2 class="filename" data-filename></h2>
       <p class="facts"><span>Dài <b id="factLength"></b></span><span>Nhận ra <b id="factCount"></b> nhạc cụ</span></p>
     </header>
+    <div class="refine" id="refine" hidden>
+      <p><span id="refineText" role="status"></span><span id="refinePct"></span></p>
+      <div class="bar" id="refineBar" role="progressbar" aria-label="Tiến độ tách bài" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+    </div>
     <p class="now" id="now"><span id="nowLabel" class="soft"></span> <b id="nowNames"></b></p>
     <p class="empty" id="empty" hidden>Không nhận ra nhạc cụ nào đủ rõ trong bài này. Bạn vẫn nghe bài nhạc được như thường.</p>
     <div id="stage" class="stage" role="group" aria-label="Các nhạc cụ trong bài"></div>
   </section>
 
+  <section class="panel" id="parts" hidden>
+    <header><h2>Nghe từng phần</h2></header>
+    <div class="parts-top">
+      <button type="button" class="btn quiet" id="karaoke">Tắt giọng hát</button>
+      <button type="button" class="btn quiet" id="allParts">Bật tất cả</button>
+    </div>
+    <ul class="rows" id="partRows"></ul>
+    <p class="honest" id="partsSave">Mỗi phần tải về là một tệp WAV, khoảng <span id="partSize"></span>. Máy tách nên mỗi phần vẫn có thể lẫn chút tiếng của phần khác.</p>
+    <p class="honest" id="partsHere" hidden>Máy tách nên mỗi phần vẫn có thể lẫn chút tiếng của phần khác. Nút tải về chỉ có khi mở trang này trên GitHub.</p>
+  </section>
+  <section class="panel" id="hopam" hidden></section>
   <section class="panel score" id="score" hidden>
     <header><h2>Nhạc cụ nào chơi lúc nào</h2></header>
     <p class="hint" id="scoreHint">Bấm hoặc kéo trên dòng thời gian để tua. Bấm vào một nhạc cụ ở trên để nhảy tới đoạn kế tiếp của nó.</p>
@@ -252,17 +287,18 @@ noscript p { padding: 16px 0; font-weight: 600; }
       <div class="playhead" aria-hidden="true"><i id="playhead"></i></div>
     </div>
     <p class="honest" id="unsure" hidden><b>Bài này máy nghe không chắc.</b> Các nhạc cụ hòa vào nhau nhiều, nên bạn chỉ nên xem kết quả để tham khảo.</p>
-    <p class="honest">Đây là bản thử đầu tiên. Kết quả có thể sai hoặc thiếu, nhất là khi nhiều nhạc cụ chơi cùng lúc. Nhạc cụ dân tộc Việt Nam như đàn tranh, đàn bầu, sáo trúc chưa được nhận ra riêng và có thể hiện thành một nhạc cụ gần giống.</p>
+    <p class="honest">Kết quả có thể sai hoặc thiếu, nhất là khi nhiều nhạc cụ chơi cùng lúc. Nhạc cụ dân tộc Việt Nam như đàn tranh, đàn bầu, sáo trúc chưa được nhận ra riêng và có thể hiện thành một nhạc cụ gần giống.</p>
   </section>
 
   <section class="panel">
     <details>
       <summary>Trang này nghe nhạc thế nào?</summary>
       <p>Mọi việc chạy ngay trong trình duyệt của bạn. Tệp nhạc không được tải lên đâu cả.</p>
-      <p>Trang dùng YAMNet, một mô hình nhận biết âm thanh mở của Google. Đây là bản thử đầu tiên, mô hình có thể được thay sau.</p>
+      <p>Trang nghe hai lượt. Lượt đầu nghe nhanh cả bài bằng YAMNet, mô hình nhận biết âm thanh mở của Google, để bạn có kết quả tạm ngay. Lượt sau dùng Spleeter, mô hình tách nhạc mở của Deezer, chia bài thành trống, bass, giọng hát và phần còn lại, rồi nghe lại từng phần.</p>
+      <p>Lần đầu trang phải tải khoảng 39 MB để tách bài. Bài dài hơn 12 phút thì chỉ có lượt nghe nhanh.</p>
       <p>Mỗi lần nó nghe khoảng một giây nhạc rồi đoán trong đó có những nhạc cụ nào. Vì vậy ô nhạc cụ có thể sáng hoặc tắt lệch tới nửa giây.</p>
       <p>Những nhạc cụ có tiếng giống nhau dễ bị nhầm với nhau, và tiếng nhỏ dễ bị tiếng to che mất.</p>
-      <p>Trống, guitar, sáo và saxophone chơi rõ thường được nhận ra tốt nhất. Bài phối dày, có nhiều nhạc cụ điện tử, thì dễ bị sót.</p>
+      <p>Sau khi tách, trống và bass được nhận ra tốt nhất. Bài phối dày, có nhiều nhạc cụ điện tử, thì các nhạc cụ khác vẫn dễ bị sót.</p>
     </details>
   </section>
   <noscript><p>Trang này cần JavaScript để chạy. Bạn bật JavaScript rồi tải lại trang nhé.</p></noscript>
@@ -290,6 +326,8 @@ noscript p { padding: 16px 0; font-weight: 600; }
 <audio id="audio" preload="auto" hidden></audio>
 
 <script src="instruments.js"></script>
+<script src="stems.js"></script>
+<script src="hop-am/hop-am-view.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

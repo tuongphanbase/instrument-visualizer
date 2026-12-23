@@ -21,10 +21,14 @@ Không có bước build. Mọi đường dẫn đều tương đối nên chạ
 | Tệp | Việc |
 | --- | --- |
 | `index.html`, `app.js`, `instruments.js` | Giao diện (nền trắng, một màu nhấn xanh, có bản tối), trình phát, dòng thời gian, 17 hình vẽ |
-| `worker.js` | Chạy phân tích ở luồng riêng, chọn mô hình ở dòng `DETECTOR` |
+| `worker.js` | Chạy phân tích ở luồng riêng, hai lượt: nghe nhanh, rồi tách bài và nghe lại. Chọn mô hình ở dòng `DETECTOR` |
 | `postprocess.js` | Biến điểm thô thành lúc bật, lúc tắt và độ sáng, không phụ thuộc mô hình |
-| `detectors/yamnet/` | Mô hình đang dùng |
+| `detectors/yamnet/` | Mô hình nhận diện nhạc cụ |
+| `detectors/split/` | Mô hình tách bài: `split.js` cắt bài, ghép tiếng; `net-worker.js`, `unet.js` chạy bốn mạng ở luồng phụ; `combine.js` ghép điểm |
 | `vendor/` | TensorFlow.js 4.22 (Apache-2.0) |
+| `stems.js` | Phát bốn phần đã tách, bật tắt từng phần khi nghe, xuất tệp WAV |
+| `hop-am/` | Tìm hợp âm, tông, tốc độ và nhịp, cùng khung hiển thị |
+| `nghe-tab.html`, `nghe-tab*.js` | Bản thử: nghe trực tiếp tiếng của tab đang phát YouTube, cần Chrome hoặc Edge trên máy tính |
 | `sample/bai-mau.mp3` | Bài mẫu tự soạn, dựng tiếng bằng FluidR3 GM (MIT) |
 
 ## Đổi mô hình
@@ -33,17 +37,37 @@ Viết `detectors/<tên>/detector.js` gọi `registerDetector({ load, run, thres
 
 ## Nhận đúng tới đâu
 
-Đo ngày 22/12/2026 trên 120 đoạn nhạc tổng hợp dài 16 giây (tiếng GeneralUser GS), biết trước đáp án. Ngưỡng cũng được chọn trên chính bộ này, nên với nhạc thật số có thể thấp hơn.
+Đo ngày 22/12/2026 trên 120 đoạn nhạc tổng hợp dài 16 giây (tiếng GeneralUser GS), biết trước đáp án.
 
-| Số nhạc cụ trong đoạn | Báo ra là đúng | Tìm được |
+| | Báo ra là đúng | Tìm được |
 | --- | --- | --- |
-| 1 | 50% | 65% |
-| 2 đến 3 | 59% | 43% |
-| từ 4 trở lên | 62% | 20% |
-| Tất cả | 59% | 30% |
+| Lượt nghe nhanh | 59% | 30% |
+| Sau khi tách bài | 70% | 50% |
+| Riêng trống sau khi tách | 89% | 83% |
+| Riêng bass sau khi tách | 94% | 94% |
 
-Hai đoạn nhạc thật kiểu điện tử thử thêm không ra nhạc cụ nào. Nhạc cụ dân tộc Việt Nam chưa được nhận riêng.
+Ngưỡng được chọn trên chính bộ này nên số hơi đẹp. Khi chọn ngưỡng trên nửa bộ và đo trên nửa kia, lượt tách bài được khoảng 55 đến 59% đúng và tìm được 47 đến 54%. Nhạc cụ dân tộc Việt Nam chưa được nhận riêng.
+
+Thử thêm trên 8 bài rock và metal thật có sẵn tiếng guitar riêng: phần lúc có guitar mà trang nghe ra tăng từ khoảng 42% lên 61%, cùng một ngưỡng. Một bài gần như không ra guitar ở cả hai lượt.
+
+## Từng phần của bài
+
+Sau khi tách, người dùng bật tắt trống, bass, giọng hát và phần còn lại ngay khi nghe, hoặc tải mỗi phần thành tệp WAV hai kênh 44,1 kHz. Bốn phần cộng lại đúng bằng bài gốc (sai khác khoảng -80 dB). Dữ liệu nằm trong Blob của trình duyệt, khoảng 10 MB mỗi phút cho mỗi phần.
+
+## Hợp âm, tông và nhịp
+
+Đo trên nhạc tổng hợp: đúng trưởng hay thứ 96% thời gian trên 100 bài pop, tông đúng 92%, tốc độ đúng 81% (các bài còn lại bị đếm gấp đôi hoặc bằng nửa). Chưa có số đo hợp âm trên nhạc thật. Mạng nhỏ tự huấn luyện từ POP909 (MIT, Copyright (c) 2020 Music X Lab) và tiếng của FluidR3 GM, GeneralUser GS.
+
+## Nghe từ link YouTube
+
+`nghe-tab.html` không tải nhạc về, chỉ nghe tiếng của tab mà người dùng cho phép. Chưa thử với hộp thoại chia sẻ và trình phát thật. Đừng bật COOP/COEP hay `no-referrer`, nếu không khung YouTube sẽ không chạy.
+
+## Tốc độ
+
+Trên máy thử 4 nhân, bài 4 phút: kết quả tạm sau 9 giây, kết quả kỹ sau 57 giây. Lần đầu phải tải thêm 39 MB. Bài dài hơn 12 phút chỉ có lượt nghe nhanh.
 
 ## Giấy phép của mô hình
 
 YAMNet, Google, Apache-2.0 (`LICENSE-APACHE-2.0.txt`). Trọng số là bản int8 của YAMNet, đã đổi cách đóng gói. Tên loại âm thanh theo AudioSet của Google (CC BY-SA 4.0).
+
+Spleeter 4 phần, Deezer, MIT (`LICENSE-SPLEETER.txt`). Bài báo của Spleeter ghi mô hình huấn luyện sẵn cũng theo giấy phép MIT. Trọng số đã đổi sang 8 bit và đổi cách đóng gói.

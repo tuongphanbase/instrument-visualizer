@@ -39,18 +39,23 @@
 
   /* Bản phối dày làm mọi điểm đều thấp. Nếu chưa ra đủ hai nhạc cụ thì hạ ngưỡng dần,
    * và báo unsure để trang nói rõ kết quả chỉ để tham khảo. */
-  self.buildResult = (pcm, sr, raw, thresholds) => {
+  self.buildResult = (pcm, sr, raw, thresholds, parts) => {
     const duration = pcm.length / sr, n = Math.max(1, Math.ceil(duration / STEP)), env = envelopes(pcm, sr, n);
+    // Đã tách bài thì trống và bass sáng theo đúng phần của mình, không theo tiếng cả bài
+    if (parts) { env.pulse = envelopes(parts.drums, sr, n).pulse; env.low = envelopes(parts.bass, sr, n).all; }
     const sure = pick(raw, thresholds, env, duration, n);
     let instruments = sure, unsure = false;
     for (const k of [0.6, 0.35]) {
-      if (instruments.length >= 2 || (sure[0] && sure[0].confidence > 0.5)) break;
+      if (instruments.length >= 2 || (sure[0] && (parts || sure[0].confidence > 0.5))) break;
       const more = pick(raw, Object.fromEntries(Object.entries(thresholds).map(([id, v]) => [id, v * k])), env, duration, n);
       if (more.length > instruments.length) { instruments = more; unsure = true; }
     }
     instruments.sort((a, b) => b.share - a.share);
     return { duration, hop: STEP, n, envelope: env.all, instruments, unsure };
   };
+
+  self.pickInstruments = pick;
+  self.soundEnvelopes = envelopes;
 
   function pick(raw, thresholds, env, duration, n) {
     const instruments = [];

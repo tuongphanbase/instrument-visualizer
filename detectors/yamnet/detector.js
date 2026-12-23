@@ -29,6 +29,11 @@
     vocal: 0.04, drums: 0.06, bass: 0.04, elgtr: 0.05, acgtr: 0.04, piano: 0.1, organ: 0.06, synth: 0.15, strings: 0.1,
     brass: 0.2, sax: 0.08, reed: 0.15, flute: 0.1, harp: 0.05, mallet: 0.05, accordion: 0.15, pluck: 0.1,
   };
+  // Dùng sau khi đã tách bài. Trống và bass tính theo độ to của phần đã tách: 1 là bằng cả bài, 0 là nhỏ hơn 30 dB.
+  const splitThresholds = {
+    vocal: 0.1, drums: 0.5, bass: 0.7, elgtr: 0.01, acgtr: 0.01, piano: 0.08, organ: 0.06, synth: 0.06, strings: 0.03,
+    brass: 0.4, sax: 0.04, reed: 0.2, flute: 0.13, harp: 0.06, mallet: 0.13, accordion: 0.25, pluck: 0.03,
+  };
   // Các tiếng dễ nhầm lẫn nhau: chỉ giữ nhạc cụ có điểm gần bằng điểm cao nhất trong nhà.
   const RIVALS = [['sax', 'brass', 'reed', 'flute'], ['acgtr', 'pluck', 'harp']], NEAR = 0.6;
   let net = null, mel = null;
@@ -129,5 +134,5 @@
     return { hop: STEP * HOP / 16000, offset: need / 32000, scores };
   }
 
-  self.registerDetector({ name: 'YAMNet', load, run, thresholds });
+  self.registerDetector({ name: 'YAMNet', load, run, thresholds, splitThresholds });
 })();
