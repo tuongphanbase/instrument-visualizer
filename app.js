@@ -236,7 +236,7 @@
   // Trả về kết quả nghe nhanh. Nếu worker còn tách bài thì nó cứ chạy tiếp, kết quả kỹ hơn tới qua refine().
   function analyze(sound, id) {
     return new Promise((resolve, reject) => {
-      const w = worker = new Worker('worker.js');
+      const w = worker = new Worker('worker.js?v=5');
       const { left, right, rate } = sound;
       const player = right && new StemPlayer(rate, left.length);
       let shown = false;
@@ -404,7 +404,7 @@
   const groups = PARTS.map((part, i) => {
     const el = document.createElement('section');
     el.className = 'group';
-    el.innerHTML = '<div class="row part"><h3 class="name"><i class="dot p' + i + '"></i><span class="text"></span></h3><div class="slot"></div></div><ul></ul>';
+    el.innerHTML = '<div class="row part"><h3 class="name"><i class="dot p' + i + '"></i><span class="text"></span></h3><div class="slot"></div><span class="none">Không nghe thấy</span></div><ul></ul>';
     el.querySelector('.text').textContent = part.name;
     const controls = document.createElement('div');
     controls.className = 'controls';
@@ -413,7 +413,7 @@
     toggle.addEventListener('click', () => mix(onParts.map((v, k) => (k === i ? !v : v))));
     solo.addEventListener('click', () => mix(isSolo(i) ? [true, true, true, true] : onParts.map((v, k) => k === i)));
     save.addEventListener('click', () => savePart(i));
-    say(save, 'Tải về phần ' + part.name.toLowerCase());
+    say(save, 'Tải về ' + part.name.toLowerCase());
     save.hidden = boxed;
     return { el, head: el.firstElementChild, list: el.lastElementChild, controls, toggle, solo, count: 0 };
   });
@@ -442,6 +442,7 @@
       g.el.hidden = (only >= 0 && only !== i) || (!g.count && !stems);
       const single = i !== 2 && g.count > 0;
       g.head.hidden = single;
+      g.head.lastElementChild.hidden = g.count > 0;
       const slot = (single ? g.list : g.head).querySelector('.slot');
       if (stems && slot) slot.replaceChildren(g.controls); else g.controls.remove();
     });
