@@ -20,7 +20,8 @@ Không có bước build. Mọi đường dẫn đều tương đối nên chạ
 
 | Tệp | Việc |
 | --- | --- |
-| `index.html`, `app.js`, `instruments.js` | Giao diện (nền trắng, một màu nhấn xanh, có bản tối), trình phát, dòng thời gian, 17 hình vẽ |
+| `index.html`, `app.js`, `instruments.js` | Trang chính, trình phát, bảng nhạc cụ và dòng thời gian, 17 hình vẽ |
+| `giao-dien.css` | Giao diện dùng chung cho mọi trang: màu sáng và tối, khung ứng dụng, thanh bên, bảng, thanh phát |
 | `worker.js` | Chạy phân tích ở luồng riêng, hai lượt: nghe nhanh, rồi tách bài và nghe lại. Chọn mô hình ở dòng `DETECTOR` |
 | `postprocess.js` | Biến điểm thô thành lúc bật, lúc tắt và độ sáng, không phụ thuộc mô hình |
 | `detectors/yamnet/` | Mô hình nhận diện nhạc cụ |

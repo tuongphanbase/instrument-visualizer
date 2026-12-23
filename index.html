@@ -3,314 +3,112 @@
 <head>
 <meta charset="utf-8">
 <title>Nhạc cụ nào đang chơi?</title>
-<meta name="claude:search" content="Công cụ nghe một tệp nhạc bạn chọn và cho biết những nhạc cụ nào chơi trong bài. Mỗi nhạc cụ là một ô có hình vẽ, chuyển sang màu xanh đúng lúc nó chơi, kèm bảng dòng thời gian để xem và tua. Giao diện gọn, nền trắng, kiểu ứng dụng công việc. Mọi việc chạy trong trình duyệt, tệp nhạc không được tải lên đâu cả.">
+<meta name="claude:search" content="Công cụ nghe một tệp nhạc bạn chọn và cho biết những nhạc cụ nào chơi trong bài, chơi lúc nào. Bố cục như một ứng dụng làm việc: thanh bên trái để mở bài và lọc theo phần, bảng nhạc cụ kèm dòng thời gian ở giữa, thanh phát nhạc ở dưới. Có thêm hợp âm, tắt giọng hát và nghe riêng từng phần. Mọi việc chạy trong trình duyệt, tệp nhạc không được tải lên đâu cả.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<style>
-:root {
-  color-scheme: light;
-  --bg: #f6f7f9; --panel: #ffffff; --head: #fafbfc; --line: #e4e7ec; --field: #d0d5dd;
-  --ink: #101828; --soft: #5a6478; --idle: #eef0f4;
-  --accent: #1a4fe0; --accent-hover: #1541bd; --on-accent: #ffffff; --tint: #edf2ff; --tint-line: #b3c6fb; --tint-ink: #173fb5;
-  --bad: #b42318; --bad-tint: #fef3f2;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --bg: #0d1016; --panel: #151922; --head: #191e28; --line: #282e3b; --field: #3b4354;
-    --ink: #e9ecf2; --soft: #9da6b8; --idle: #242a36;
-    --accent: #7fa0ff; --accent-hover: #9bb5ff; --on-accent: #0b1330; --tint: #1b2747; --tint-line: #3c56a6; --tint-ink: #b9cbff;
-    --bad: #ff9c92; --bad-tint: #3a1a18;
-  }
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #0d1016; --panel: #151922; --head: #191e28; --line: #282e3b; --field: #3b4354;
-  --ink: #e9ecf2; --soft: #9da6b8; --idle: #242a36;
-  --accent: #7fa0ff; --accent-hover: #9bb5ff; --on-accent: #0b1330; --tint: #1b2747; --tint-line: #3c56a6; --tint-ink: #b9cbff;
-  --bad: #ff9c92; --bad-tint: #3a1a18;
-}
-
-* { box-sizing: border-box; min-width: 0; }
-[hidden] { display: none !important; }
-html { scroll-padding: 72px 0 130px; -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0; min-height: 100vh; overflow-x: clip; display: flex; flex-direction: column;
-  background: var(--bg); color: var(--ink);
-  font: 400 15px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-}
-main { flex: 1 0 auto; width: 100%; max-width: 1200px; margin: 0 auto; padding: 24px; }
-h1, h2, p, ul { margin: 0; }
-button, input { font: inherit; }
-button { cursor: pointer; color: inherit; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.soft { color: var(--soft); }
-
-/* Thanh trên cùng */
-.top { position: sticky; top: 0; z-index: 10; background: var(--panel); border-bottom: 1px solid var(--line); }
-.top .in { max-width: 1200px; margin: 0 auto; padding: 0 24px; height: 56px; display: flex; align-items: center; gap: 10px; }
-.top svg { width: 24px; height: 24px; flex: none; color: var(--accent); }
-h1 { font-size: 16px; font-weight: 600; white-space: nowrap; }
-.top .btn { margin-left: auto; flex: none; }
-
-.btn {
-  min-height: 40px; padding: 8px 16px; border: 1px solid var(--accent); border-radius: 8px;
-  background: var(--accent); color: var(--on-accent); font-weight: 600; text-align: center;
-}
-.btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-.btn.quiet { background: var(--panel); color: var(--ink); border-color: var(--field); }
-.btn.quiet:hover { background: var(--idle); }
-@media (hover: none) { .btn { min-height: 44px; } }
-
-.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
-.panel + .panel { margin-top: 16px; }
-.panel > header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
-h2 { font-size: 16px; font-weight: 600; }
-
-/* Màn chọn tệp */
-.intro { padding: 32px 20px; text-align: center; }
-.intro .lede { font-size: 22px; line-height: 1.35; font-weight: 600; text-wrap: balance; }
-.drop { max-width: 620px; margin: 20px auto 0; padding: 28px 16px; border: 1.5px dashed var(--field); border-radius: 10px; background: var(--head); }
-.drop .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-.drop .drag-hint { margin-bottom: 14px; font-weight: 500; }
-.drop .limits { margin-top: 14px; font-size: 14px; color: var(--soft); }
-@media (hover: none) { .drop .drag-hint { display: none; } }
-.error {
-  max-width: 620px; margin: 18px auto 0; padding: 12px 16px; border-radius: 8px;
-  background: var(--bad-tint); color: var(--bad); font-weight: 500; text-align: left; overflow-wrap: anywhere;
-}
-.busy { max-width: 660px; margin: 0 auto; padding: 40px 20px; }
-.busy .step { margin: 6px 0 12px; color: var(--soft); font-variant-numeric: tabular-nums; }
-.busy .btn { margin-top: 20px; }
-.filename { font-weight: 600; overflow-wrap: anywhere; }
-.bar { height: 6px; border-radius: 3px; overflow: hidden; background: var(--idle); }
-.bar i { display: block; height: 100%; border-radius: 3px; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); transition: transform .2s linear; }
-
-/* Các ô nhạc cụ */
-.stage { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 16px 20px 20px; }
-.spot {
-  --l: 0;
-  position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; padding: 14px 10px 16px;
-  border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); text-align: center; overflow: hidden;
-}
-button.spot:hover { border-color: var(--field); }
-.art { display: block; width: 88px; height: 88px; opacity: calc(.42 + var(--l) * .58); }
-/* Hình chỉ còn sáng tối, để màu duy nhất trên trang là màu "đang chơi" */
-.art svg { display: block; width: 100%; height: 100%; filter: grayscale(1); }
-.label { display: block; margin-top: 10px; font-size: 14px; line-height: 1.35; font-weight: 600; }
-.label small { display: block; font-size: 13px; font-weight: 400; color: var(--soft); }
-.meter { position: absolute; inset: auto 0 0; height: 4px; background: var(--idle); }
-.meter i { position: absolute; inset: 0; background: var(--accent); transform-origin: 0 50%; transform: scaleX(var(--l)); }
-.spot.on { background: var(--tint); border-color: var(--tint-line); }
-.spot.on .label { color: var(--tint-ink); }
-.spot.on .meter { background: var(--tint-line); }
-#opening { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
-#opening .art { width: 60px; height: 60px; opacity: .85; }
-#opening .label { font-weight: 500; }
-#opening .meter { display: none; }
-
-/* Tiến độ tách bài */
-.refine { padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--head); font-size: 14px; }
-.refine p { display: flex; gap: 12px; justify-content: space-between; }
-.refine .bar { margin-top: 8px; }
-#refinePct { font-variant-numeric: tabular-nums; color: var(--soft); }
-/* Dải số liệu và dòng "đang chơi" */
-.facts { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-left: auto; font-variant-numeric: tabular-nums; }
-.facts span { color: var(--soft); font-size: 14px; }
-.facts b { color: var(--ink); font-weight: 600; }
-.now { padding: 12px 20px 0; min-height: 60px; }
-.now b { font-weight: 600; color: var(--tint-ink); }
-.empty { padding: 32px 20px; font-weight: 500; }
-
-/* Bảng dòng thời gian */
-.score .hint { padding: 12px 20px 0; color: var(--soft); max-width: 85ch; }
-.tracks { --namew: 176px; --statew: 92px; --sharew: 48px; --gap: 14px; position: relative; margin: 6px 0 0; touch-action: pan-y; }
-.row {
-  display: grid; grid-template-columns: var(--namew) var(--statew) minmax(0, 1fr) var(--sharew); column-gap: var(--gap);
-  align-items: center; padding: 0 20px; min-height: 46px; border-top: 1px solid var(--line);
-}
-.row.cols { min-height: 32px; border-top: 0; font-size: 13px; color: var(--soft); }
-.row.cols .ticks { height: 18px; }
-.rows { list-style: none; padding: 0; }
-.name { font-weight: 500; line-height: 1.3; }
-.share { text-align: right; color: var(--soft); font-size: 14px; font-variant-numeric: tabular-nums; }
-.chip { justify-self: start; padding: 2px 9px; border-radius: 6px; font-size: 13px; font-weight: 500; background: var(--idle); color: var(--soft); white-space: nowrap; }
-.row.on .chip { background: var(--tint); color: var(--tint-ink); }
-.ticks { position: relative; font-variant-numeric: tabular-nums; }
-.ticks span { position: absolute; top: 0; transform: translateX(-50%); }
-.ticks span:first-child { transform: none; }
-.strip { position: relative; height: 30px; cursor: pointer; user-select: none; -webkit-user-select: none; background: linear-gradient(var(--line), var(--line)) 0 50% / 100% 1px no-repeat; }
-.strip canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.playhead { position: absolute; z-index: 1; top: 30px; bottom: 0; left: calc(20px + var(--namew) + var(--statew) + var(--gap) * 2); right: calc(20px + var(--sharew) + var(--gap)); pointer-events: none; }
-.playhead i { position: absolute; inset: 0; border-left: 2px solid var(--ink); will-change: transform; }
-.honest { padding: 14px 20px 18px; border-top: 1px solid var(--line); color: var(--soft); font-size: 14px; }
-.honest + .honest { border-top: 0; padding-top: 0; }
-#unsure { color: var(--ink); }
-
-details { padding: 4px 20px; }
-summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
-summary::after { content: ""; width: 8px; height: 8px; margin-left: auto; border: solid var(--soft); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
-details[open] summary::after { transform: rotate(225deg); }
-details p { max-width: 80ch; margin: 0 0 10px; color: var(--soft); }
-
-/* Thanh phát nhạc */
-.player { position: sticky; bottom: 0; z-index: 10; background: var(--panel); border-top: 1px solid var(--line); }
-.player .in { max-width: 1200px; margin: 0 auto; padding: 8px 24px; display: flex; flex-wrap: wrap; align-items: center; column-gap: 14px; }
-.player input[type=range] { accent-color: var(--accent); height: 44px; margin: 0; cursor: pointer; }
-#seek { flex: 1 1 0; order: 1; }
-#play { width: 44px; height: 44px; flex: none; border: 0; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; padding: 0; }
-#play:hover { background: var(--accent-hover); }
-#play svg { width: 22px; height: 22px; }
-#play .pause, #play.on .play { display: none; }
-#play.on .pause { display: block; }
-.time { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.vol { display: flex; align-items: center; gap: 6px; order: 2; color: var(--soft); }
-.vol svg { width: 20px; height: 20px; flex: none; }
-#volume { width: 100px; }
-#playError { flex: 1 0 100%; order: 4; color: var(--bad); font-weight: 500; }
-.drop-banner { position: fixed; inset: 0 0 auto; z-index: 20; padding: 16px; text-align: center; background: var(--accent); color: var(--on-accent); font-weight: 600; pointer-events: none; }
-noscript p { padding: 16px 0; font-weight: 600; }
-
-@media (max-width: 760px) {
-  main { padding: 12px 12px 20px; }
-  .top .in { padding: 0 12px; }
-  [data-state="result"] h1 { overflow: hidden; text-overflow: ellipsis; }
-    .panel > header { padding: 12px 14px; }
-  .facts { margin-left: 0; width: 100%; gap: 4px 18px; }
-  .intro { padding: 24px 14px; }
-  .intro .lede { font-size: 20px; }
-  .stage { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 12px 14px 14px; }
-  #opening { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .spot { padding: 10px 4px 14px; }
-  .art { width: 64px; height: 64px; }
-  .label { font-size: 13px; }
-  .refine { padding: 12px 14px; }
-  .now { padding: 10px 14px 0; min-height: 78px; }
-  .score .hint, .honest, details { padding-left: 14px; padding-right: 14px; }
-  .row { grid-template-columns: minmax(0, 1fr) auto var(--sharew); padding: 8px 14px 4px; row-gap: 2px; }
-  .row .strip, .row .ticks { grid-column: 1 / -1; grid-row: 2; }
-  .row.cols { padding-bottom: 0; }
-  .row.cols > :not(.ticks) { display: none; }
-  .row.cols .ticks { grid-row: 1; }
-  .playhead { left: 14px; right: 14px; }
-  .player .in { padding: 0 12px 8px; }
-  #seek { flex: 1 0 100%; order: 0; }
-  .vol { margin-left: auto; }
-}
-/* Từng phần của bài */
-.parts-top { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 20px; }
-.part { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; padding: 10px 20px; border-top: 1px solid var(--line); }
-.part .name small { display: block; font-weight: 400; font-size: 13px; color: var(--soft); }
-.part .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.part .toggle { min-width: 96px; }
-.btn[aria-pressed="true"] { background: var(--tint); border-color: var(--tint-line); color: var(--tint-ink); }
-.btn:disabled { opacity: .5; cursor: default; }
-.part.off .name { color: var(--soft); }
-.intro .other { margin-top: 16px; }
-.intro .other a { color: var(--accent); font-weight: 500; }
-@media (max-width: 760px) { .parts-top, .part { padding-left: 14px; padding-right: 14px; } .part { grid-template-columns: minmax(0, 1fr); } }
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="giao-dien.css">
 <link rel="stylesheet" href="hop-am/hop-am.css">
 </head>
 <body data-state="start">
-<div class="top"><div class="in">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5V14.5M8 5V19M12 8V16M16 3.5V20.5M20 9.5V14.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>
-  <h1>Nhạc cụ nào đang chơi?</h1>
-  <button type="button" class="btn quiet" id="another" hidden>Chọn bài khác</button>
-</div></div>
-<main>
-  <section class="panel" id="startPanel">
-    <div class="intro">
-      <p class="lede">Đưa vào một bài nhạc để xem nhạc cụ nào chơi, và chơi lúc nào</p>
-      <p class="error" id="error" role="alert" hidden></p>
-      <div class="drop">
-        <p class="drag-hint">Kéo tệp nhạc thả vào đây, hoặc</p>
-        <div class="actions">
-          <button type="button" class="btn" id="choose">Chọn tệp nhạc</button>
-          <button type="button" class="btn quiet" id="sample" hidden>Nghe bài mẫu</button>
+<div class="app">
+  <aside class="side" aria-label="Bài nhạc và bộ lọc">
+    <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5V14.5M8 5V19M12 8V16M16 3.5V20.5M20 9.5V14.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg><h1>Nhạc cụ nào đang chơi?</h1></div>
+    <button type="button" class="btn" id="choose">Mở tệp nhạc</button>
+    <div class="nav songs">
+      <h2>Bài nhạc</h2>
+      <p class="item" id="songItem" aria-current="true" hidden><span class="text" data-filename></span></p>
+      <button type="button" class="item" data-sample hidden><span class="text">Bài mẫu</span></button>
+      <p class="item soft" id="noSong">Chưa mở bài nào</p>
+    </div>
+    <div class="nav filter" id="filter" role="group" aria-label="Lọc nhạc cụ theo phần"><h2>Lọc theo phần</h2></div>
+    <div class="nav more">
+      <h2>Khác</h2>
+      <a class="item" id="practiceLink" href="tap-dan.html" hidden><span class="text">Tập đàn theo bài</span></a>
+      <a class="item" id="liveLink" href="nghe-tab.html" hidden><span class="text">Nghe từ link YouTube</span></a>
+      <button type="button" class="item" data-view="help" aria-pressed="false"><span class="text">Trang này nghe thế nào?</span></button>
+    </div>
+  </aside>
+
+  <header class="head">
+    <div class="title"><h2 id="title" data-filename>Chưa có bài nào</h2><span class="badge" id="badge" hidden></span></div>
+    <p class="facts" id="facts" hidden><span>Dài <b id="factLength"></b></span><span><b id="factCount"></b> nhạc cụ</span><span id="keyFact" hidden>Tông <b id="factKey"></b></span><span id="bpmFact" hidden><b id="factBpm"></b> phách/phút</span></p>
+    <div class="tabs" role="group" aria-label="Cách xem">
+      <button type="button" data-view="lanes" aria-pressed="true">Dòng thời gian</button>
+      <button type="button" data-view="tiles" aria-pressed="false">Ô hình</button>
+      <button type="button" data-view="chords" aria-pressed="false" id="chordTab" disabled>Hợp âm</button>
+    </div>
+  </header>
+
+  <div class="tools">
+    <p class="now grow" id="idle">Trang này nghe được 17 nhóm nhạc cụ.</p>
+    <p class="now grow" id="now" hidden><span id="nowLabel" class="soft"></span> <b id="nowNames"></b></p>
+    <button type="button" class="chordnow" id="chordNow" data-view="chords" hidden>Hợp âm <b id="chordName"></b></button>
+    <div class="set" id="parts" hidden>
+      <button type="button" class="btn quiet small" id="karaoke">Tắt giọng hát</button>
+      <button type="button" class="btn quiet small" id="allParts">Bật tất cả</button>
+    </div>
+  </div>
+
+  <div class="notice" id="refine" hidden>
+    <p><span id="refineText" role="status"></span><span id="refinePct" class="soft"></span></p>
+    <div class="bar" id="refineBar" role="progressbar" aria-label="Tiến độ tách bài" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+  </div>
+
+  <main id="main" tabindex="-1">
+    <section id="lanes" aria-label="Nhạc cụ nào chơi lúc nào">
+      <div class="tracks" id="tracks">
+        <div class="row cols"><div>Nhạc cụ</div><div></div><div>Trạng thái</div><div class="share">% bài</div><div class="ticks" id="ticks" aria-hidden="true"></div></div>
+        <div class="lanebox" id="startPanel">
+          <div class="box">
+            <p class="error" id="error" role="alert" hidden></p>
+            <h3>Mở một bài nhạc để xem nhạc cụ nào chơi, và chơi lúc nào</h3>
+            <p>Mp3, wav, m4a, ogg hoặc flac, dài tối đa 30 phút. Tệp không rời khỏi máy của bạn. <span class="drag-hint">Bạn cũng có thể kéo tệp thả vào bất cứ chỗ nào trên trang.</span></p>
+            <div class="actions">
+              <button type="button" class="btn" id="chooseHere">Mở tệp nhạc</button>
+              <button type="button" class="btn quiet" id="sample" data-sample hidden>Nghe bài mẫu</button>
+            </div>
+          </div>
         </div>
-        <p class="limits">Nhận mp3, wav, m4a, ogg, flac… dài tối đa 30 phút. Tệp không rời khỏi máy của bạn.</p>
+        <div class="lanebox" id="busyPanel" hidden>
+          <div class="box">
+            <h3 class="num"><span id="stepText">Đang đọc tệp…</span> <span id="stepPct"></span></h3>
+            <div class="bar" id="bar" role="progressbar" aria-label="Tiến độ phân tích" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+            <div class="actions"><button type="button" class="btn quiet" id="cancel">Hủy</button></div>
+          </div>
+        </div>
+        <div class="row" id="wholeRow" hidden><div class="name"><span class="text">Cả bài</span></div><div></div><div class="soft">Độ to nhỏ</div><div></div><div class="strip" data-strip="all"><canvas aria-hidden="true"></canvas></div></div>
+        <div id="rows"></div>
+        <div class="playhead" id="playline" aria-hidden="true" hidden><i id="playhead"></i></div>
       </div>
-      <p class="other" id="liveLink" hidden><a href="nghe-tab.html">Nghe trực tiếp từ link YouTube</a> <span class="soft">(thử nghiệm, cần Chrome hoặc Edge trên máy tính)</span></p>
-    </div>
-  </section>
-
-  <section class="panel" id="busyPanel" hidden>
-    <div class="busy">
-      <p class="filename" data-filename></p>
-      <p class="step"><span id="stepText">Đang đọc tệp…</span> <span id="stepPct"></span></p>
-      <div class="bar" id="bar" role="progressbar" aria-label="Tiến độ phân tích" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
-      <button type="button" class="btn quiet" id="cancel">Hủy</button>
-    </div>
-  </section>
-
-  <section class="panel" id="openingPanel">
-    <header><h2>Các nhóm nhạc cụ trang này tìm</h2></header>
-    <div id="opening" class="stage"></div>
-  </section>
-
-  <section class="panel" id="resultPanel" hidden>
-    <header>
-      <h2 class="filename" data-filename></h2>
-      <p class="facts"><span>Dài <b id="factLength"></b></span><span>Nhận ra <b id="factCount"></b> nhạc cụ</span></p>
-    </header>
-    <div class="refine" id="refine" hidden>
-      <p><span id="refineText" role="status"></span><span id="refinePct"></span></p>
-      <div class="bar" id="refineBar" role="progressbar" aria-label="Tiến độ tách bài" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
-    </div>
-    <p class="now" id="now"><span id="nowLabel" class="soft"></span> <b id="nowNames"></b></p>
-    <p class="empty" id="empty" hidden>Không nhận ra nhạc cụ nào đủ rõ trong bài này. Bạn vẫn nghe bài nhạc được như thường.</p>
-    <div id="stage" class="stage" role="group" aria-label="Các nhạc cụ trong bài"></div>
-  </section>
-
-  <section class="panel" id="parts" hidden>
-    <header><h2>Nghe từng phần</h2></header>
-    <div class="parts-top">
-      <button type="button" class="btn quiet" id="karaoke">Tắt giọng hát</button>
-      <button type="button" class="btn quiet" id="allParts">Bật tất cả</button>
-    </div>
-    <ul class="rows" id="partRows"></ul>
-    <p class="honest" id="partsSave">Mỗi phần tải về là một tệp WAV, khoảng <span id="partSize"></span>. Máy tách nên mỗi phần vẫn có thể lẫn chút tiếng của phần khác.</p>
-    <p class="honest" id="partsHere" hidden>Máy tách nên mỗi phần vẫn có thể lẫn chút tiếng của phần khác. Nút tải về chỉ có khi mở trang này trên GitHub.</p>
-  </section>
-  <section class="panel" id="hopam" hidden></section>
-  <section class="panel score" id="score" hidden>
-    <header><h2>Nhạc cụ nào chơi lúc nào</h2></header>
-    <p class="hint" id="scoreHint">Bấm hoặc kéo trên dòng thời gian để tua. Bấm vào một nhạc cụ ở trên để nhảy tới đoạn kế tiếp của nó.</p>
-    <div class="tracks" id="tracks">
-      <div class="row cols"><div>Nhạc cụ</div><div>Trạng thái</div><div class="ticks" id="ticks" aria-hidden="true"></div><div class="share">% bài</div></div>
-      <div class="row all"><div class="name">Cả bài</div><div class="soft">độ to nhỏ</div><div class="strip" data-strip="all"><canvas aria-hidden="true"></canvas></div><div></div></div>
-      <ul class="rows" id="rows"></ul>
-      <div class="playhead" aria-hidden="true"><i id="playhead"></i></div>
-    </div>
-    <p class="honest" id="unsure" hidden><b>Bài này máy nghe không chắc.</b> Các nhạc cụ hòa vào nhau nhiều, nên bạn chỉ nên xem kết quả để tham khảo.</p>
-    <p class="honest">Kết quả có thể sai hoặc thiếu, nhất là khi nhiều nhạc cụ chơi cùng lúc. Nhạc cụ dân tộc Việt Nam như đàn tranh, đàn bầu, sáo trúc chưa được nhận ra riêng và có thể hiện thành một nhạc cụ gần giống.</p>
-  </section>
-
-  <section class="panel">
-    <details>
-      <summary>Trang này nghe nhạc thế nào?</summary>
+      <p class="foot strong" id="empty" hidden>Không nhận ra nhạc cụ nào đủ rõ trong bài này. Bạn vẫn nghe bài nhạc được như thường.</p>
+      <p class="foot strong" id="unsure" hidden>Bài này máy nghe không chắc. Các nhạc cụ hòa vào nhau nhiều, nên bạn chỉ nên xem kết quả để tham khảo.</p>
+      <p class="foot" id="scoreHint" hidden>Bấm hoặc kéo trên dòng thời gian để tua. Bấm vào tên một nhạc cụ để nhảy tới đoạn kế tiếp của nó.<span id="partHint" hidden> Hình loa để tắt bật một phần, hình tai nghe để chỉ nghe phần đó.</span></p>
+      <p class="foot" id="partsSave" hidden>Mỗi phần tải về là một tệp WAV, khoảng <span id="partSize"></span>. Máy tách nên mỗi phần vẫn có thể lẫn chút tiếng của phần khác.</p>
+      <p class="foot" id="partsHere" hidden>Máy tách nên mỗi phần vẫn có thể lẫn chút tiếng của phần khác. Nút tải về chỉ có khi mở trang này trên GitHub.</p>
+      <p class="foot" id="honest" hidden>Kết quả có thể sai hoặc thiếu, nhất là khi nhiều nhạc cụ chơi cùng lúc. Nhạc cụ dân tộc Việt Nam như đàn tranh, đàn bầu, sáo trúc chưa được nhận ra riêng và có thể hiện thành một nhạc cụ gần giống.</p>
+    </section>
+    <section id="tiles" aria-label="Các nhạc cụ" hidden><div id="stage" class="stage"></div></section>
+    <section id="hopam" hidden></section>
+    <section id="help" class="prose" hidden>
+      <h2>Trang này nghe nhạc thế nào?</h2>
       <p>Mọi việc chạy ngay trong trình duyệt của bạn. Tệp nhạc không được tải lên đâu cả.</p>
       <p>Trang nghe hai lượt. Lượt đầu nghe nhanh cả bài bằng YAMNet, mô hình nhận biết âm thanh mở của Google, để bạn có kết quả tạm ngay. Lượt sau dùng Spleeter, mô hình tách nhạc mở của Deezer, chia bài thành trống, bass, giọng hát và phần còn lại, rồi nghe lại từng phần.</p>
       <p>Lần đầu trang phải tải khoảng 39 MB để tách bài. Bài dài hơn 12 phút thì chỉ có lượt nghe nhanh.</p>
       <p>Mỗi lần nó nghe khoảng một giây nhạc rồi đoán trong đó có những nhạc cụ nào. Vì vậy ô nhạc cụ có thể sáng hoặc tắt lệch tới nửa giây.</p>
       <p>Những nhạc cụ có tiếng giống nhau dễ bị nhầm với nhau, và tiếng nhỏ dễ bị tiếng to che mất.</p>
       <p>Sau khi tách, trống và bass được nhận ra tốt nhất. Bài phối dày, có nhiều nhạc cụ điện tử, thì các nhạc cụ khác vẫn dễ bị sót.</p>
-    </details>
-  </section>
-  <noscript><p>Trang này cần JavaScript để chạy. Bạn bật JavaScript rồi tải lại trang nhé.</p></noscript>
-</main>
+    </section>
+    <noscript><p>Trang này cần JavaScript để chạy. Bạn bật JavaScript rồi tải lại trang nhé.</p></noscript>
+  </main>
 
-<div class="player" id="player" role="region" aria-label="Phát nhạc" hidden>
-  <div class="in">
-    <input type="range" id="seek" min="0" max="1" step="0.05" value="0" aria-label="Vị trí trong bài">
-    <button type="button" id="play" aria-label="Phát">
+  <div class="transport" id="player" role="region" aria-label="Phát nhạc">
+    <button type="button" id="play" aria-label="Phát" disabled>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M8 5L19 12L8 19Z" fill="currentColor"/><path class="pause" d="M7 5H10.5V19H7ZM13.5 5H17V19H13.5Z" fill="currentColor"/></svg>
     </button>
-    <span class="time"><span id="cur">0:00</span> / <span id="dur">0:00</span></span>
+    <span class="time"><span id="cur">0:00</span> <span class="soft">/ <span id="dur">0:00</span></span></span>
+    <input type="range" id="seek" min="0" max="1" step="0.05" value="0" aria-label="Vị trí trong bài" disabled>
     <label class="vol">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9H7L12 5V19L7 15H3Z" fill="currentColor"/><path d="M15 9Q17 12 15 15M18 6Q22 12 18 18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
       <span class="sr">Âm lượng</span>
