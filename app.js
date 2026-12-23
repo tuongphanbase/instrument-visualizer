@@ -39,6 +39,11 @@
   let worker = null;
   let fileUrl = null;
   let fileName = '';
+  let sampleReady = false; // có tệp bài mẫu trên máy chủ
+  // Đang mở bài mẫu thì thanh bên đã có dòng tên bài, nên ẩn nút Bài mẫu để khỏi hiện hai lần
+  const showSideSample = () => {
+    $('sideSample').hidden = !sampleReady || (document.body.dataset.state !== 'start' && fileName === 'Bài mẫu');
+  };
   let song = null;        // { result, list: [{ id, info, data, spot, strip, shown, on }] }
 
   function setState(state) {
@@ -49,6 +54,7 @@
     for (const id of ['facts', 'wholeRow', 'playline', 'honest']) $(id).hidden = !on;
     $('songItem').hidden = state === 'start';
     $('noSong').hidden = state !== 'start' || !$('sample').hidden;
+    showSideSample();
     $('idle').hidden = on;
     $('play').disabled = $('seek').disabled = !on;
     if (on) return;
@@ -862,7 +868,9 @@
   const isPage = (res) => /text\/html/.test(res.headers.get('content-type') || '');
   fetch(SAMPLE, { method: 'HEAD' })
     .then((res) => {
-      document.querySelectorAll('[data-sample]').forEach((b) => { b.hidden = !res.ok || isPage(res); });
+      sampleReady = res.ok && !isPage(res);
+      document.querySelectorAll('[data-sample]').forEach((b) => { b.hidden = !sampleReady; });
+      showSideSample();
       $('noSong').hidden = !$('sample').hidden || document.body.dataset.state !== 'start';
     })
     .catch(() => { /* không có bài mẫu thì nút vẫn ẩn */ });
