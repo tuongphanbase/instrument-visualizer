@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Tập đàn theo bài hát</title>
+<meta name="claude:search" content="Công cụ tập đàn theo một bài hát thật. Người dùng chọn tệp nhạc, tắt tiếng bass, trống hoặc giọng hát, phát chậm lại mà không đổi tông, kéo trên hình sóng để lặp một đoạn và xem hợp âm chạy theo nhạc. Bố cục như một ứng dụng làm việc: thanh bên để mở bài và chọn tốc độ, bảng từng phần kèm hình sóng ở giữa, thanh phát nhạc ở dưới. Mọi việc chạy trong trình duyệt, tệp nhạc không được tải lên đâu cả.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="giao-dien.css">
+<link rel="stylesheet" href="hop-am/hop-am.css">
+<link rel="stylesheet" href="tap-dan.css">
+</head>
+<body data-state="start">
+<div class="app">
+  <aside class="side" aria-label="Bài hát và tốc độ">
+    <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5V14.5M8 5V19M12 8V16M16 3.5V20.5M20 9.5V14.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg><h1>Tập đàn theo bài hát</h1></div>
+    <button type="button" class="btn" id="choose">Mở tệp nhạc</button>
+    <div class="nav songs">
+      <h2>Bài hát</h2>
+      <p class="item" id="songItem" aria-current="true" hidden><span class="text" data-filename></span></p>
+      <button type="button" class="item" data-sample hidden><span class="text">Bài mẫu</span></button>
+      <p class="item soft" id="noSong">Chưa mở bài nào</p>
+    </div>
+    <div class="nav filter" id="presets" role="group" aria-label="Tốc độ, giữ nguyên tông"><h2>Tốc độ, giữ nguyên tông</h2></div>
+    <div class="nav more">
+      <h2>Khác</h2>
+      <a class="item" id="musicLink" href="./" hidden><span class="text">Nhạc cụ nào đang chơi?</span></a>
+      <button type="button" class="item" id="helpButton" aria-pressed="false"><span class="text">Phím tắt và cách làm việc</span></button>
+    </div>
+  </aside>
+
+  <header class="head">
+    <div class="title"><h2 id="title" data-filename>Chưa có bài nào</h2><span class="badge" id="badge" hidden></span></div>
+    <p class="facts" id="facts" hidden><span>Dài <b id="length"></b></span><span id="keyFact" hidden>Tông <b id="factKey"></b></span><span id="bpmFact" hidden><b id="factBpm"></b> phách/phút</span></p>
+  </header>
+
+  <div class="tools" id="loopTools" role="group" aria-label="Đoạn lặp">
+    <div class="pair"><button type="button" class="btn quiet small" id="setA" title="Phím A">Đặt đầu đoạn</button>
+      <div class="edge" role="group" aria-label="Chỉnh đầu đoạn"><button type="button" id="aLess" aria-label="Lùi đầu đoạn">−</button><output id="aText">–</output><button type="button" id="aMore" aria-label="Tiến đầu đoạn">+</button></div></div>
+    <div class="pair"><button type="button" class="btn quiet small" id="setB" title="Phím B">Đặt cuối đoạn</button>
+      <div class="edge" role="group" aria-label="Chỉnh cuối đoạn"><button type="button" id="bLess" aria-label="Lùi cuối đoạn">−</button><output id="bText">–</output><button type="button" id="bMore" aria-label="Tiến cuối đoạn">+</button></div></div>
+    <button type="button" class="btn quiet small" id="loop" aria-pressed="false" title="Phím L">Lặp: tắt</button>
+    <button type="button" class="btn quiet small" id="clear">Bỏ đoạn</button>
+    <label class="check" id="snapBox" hidden><input type="checkbox" id="snap" checked>Bắt theo phách</label>
+  </div>
+
+  <div class="notice" id="split" hidden>
+    <p><span id="splitText" role="status"></span><span id="splitPct" class="soft"></span></p>
+    <div class="bar" id="splitBar" role="progressbar" aria-label="Tiến độ tách bài" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+  </div>
+
+  <main id="main" tabindex="-1">
+    <div id="work">
+      <section class="tracks" id="tracks" aria-label="Từng phần của bài">
+        <div class="row cols"><div>Phần</div><div></div><div>Độ to</div><div class="share"></div><div class="ticks" id="ticks" aria-hidden="true"></div></div>
+        <div class="lanebox" id="startPanel">
+          <div class="box">
+            <p class="error" id="error" role="alert" hidden></p>
+            <h3>Mở một bài hát, tắt nhạc cụ bạn chơi rồi tập cùng phần còn lại</h3>
+            <p>Mp3, wav, m4a, ogg hoặc flac, dài tối đa 12 phút. Tệp không rời khỏi máy của bạn. <span class="drag-hint">Bạn cũng có thể kéo tệp thả vào bất cứ chỗ nào trên trang.</span></p>
+            <div class="actions">
+              <button type="button" class="btn" id="chooseHere">Mở tệp nhạc</button>
+              <button type="button" class="btn quiet" id="sample" data-sample hidden>Thử với bài mẫu</button>
+            </div>
+          </div>
+        </div>
+        <div class="lanebox" id="busyPanel" hidden>
+          <div class="box">
+            <h3 role="status">Đang đọc tệp…</h3>
+            <div class="actions"><button type="button" class="btn quiet" id="cancel">Hủy</button></div>
+          </div>
+        </div>
+        <div class="row whole"><div class="name"><span class="text">Cả bài</span></div><div></div><div></div><div></div>
+          <div class="strip" id="wave"><canvas aria-hidden="true"></canvas>
+            <button type="button" class="handle" id="handleA" role="slider" aria-label="Đầu đoạn lặp" aria-valuemin="0" hidden></button>
+            <button type="button" class="handle" id="handleB" role="slider" aria-label="Cuối đoạn lặp" aria-valuemin="0" hidden></button>
+          </div></div>
+        <div id="partRows"></div>
+        <div class="playhead" id="playline" aria-hidden="true" hidden><div class="region" id="region" hidden></div><i id="head"></i></div>
+      </section>
+      <p class="foot strong" id="say" role="status" hidden></p>
+      <p class="foot" id="honest">Guitar, piano, dây và kèn nằm chung trong "Phần còn lại", trang chưa tắt riêng từng cây được. Máy tách nên mỗi phần vẫn có thể lẫn chút tiếng của phần khác.</p>
+      <section id="hopam" hidden></section>
+      <p class="foot" id="hopamText" hidden></p>
+    </div>
+    <section id="help" class="prose" hidden>
+      <h2>Phím tắt</h2>
+      <dl class="keys">
+        <div><dt>Phím cách</dt><dd>Phát hoặc dừng</dd></div>
+        <div><dt>← →</dt><dd>Tua 2 giây</dd></div>
+        <div><dt>A, B</dt><dd>Đặt đầu đoạn, đặt cuối đoạn</dd></div>
+        <div><dt>L</dt><dd>Bật hoặc tắt lặp</dd></div>
+        <div><dt>− =</dt><dd>Chậm lại hoặc nhanh thêm 5%</dd></div>
+      </dl>
+      <h2>Cách trang này làm việc</h2>
+      <p>Mọi việc chạy ngay trong trình duyệt của bạn. Tệp nhạc không được tải lên đâu cả.</p>
+      <p>Lần đầu trang phải tải khoảng 39 MB để tách bài. Trong lúc tách, bạn vẫn nghe, phát chậm và lặp đoạn được.</p>
+      <p>Tốc độ càng chậm thì tiếng càng dễ bị nhòe, nhất là trống. Ở 100% trang phát thẳng, không qua xử lý.</p>
+      <p>Tách bài dùng Spleeter của Deezer, giữ tông khi đổi tốc độ dùng Signalsmith Stretch, cả hai đều là mã mở theo giấy phép MIT.</p>
+    </section>
+    <noscript><p>Trang này cần JavaScript để chạy. Bạn bật JavaScript rồi tải lại trang nhé.</p></noscript>
+  </main>
+
+  <div class="transport" id="player" role="region" aria-label="Phát nhạc">
+    <button type="button" id="play" aria-label="Phát" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M8 5L19 12L8 19Z" fill="currentColor"/><path class="pause" d="M7 5H10.5V19H7ZM13.5 5H17V19H13.5Z" fill="currentColor"/></svg>
+    </button>
+    <span class="time"><span id="cur">0:00</span> <span class="soft">/ <span id="dur">0:00</span></span></span>
+    <input type="range" id="seek" min="0" max="1" step="0.05" value="0" aria-label="Vị trí trong bài" disabled>
+    <div class="edge" role="group" aria-label="Tốc độ"><button type="button" id="slower" title="Chậm lại 5%" aria-label="Chậm lại 5%">−</button><output id="rateText">100%</output><button type="button" id="faster" title="Nhanh thêm 5%" aria-label="Nhanh thêm 5%">+</button></div>
+    <label class="vol">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9H7L12 5V19L7 15H3Z" fill="currentColor"/><path d="M15 9Q17 12 15 15M18 6Q22 12 18 18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <span class="sr">Âm lượng</span>
+      <input type="range" id="volume" min="0" max="1" step="0.05" value="1">
+    </label>
+    <p id="playError" role="alert" hidden></p>
+  </div>
+</div>
+
+<div class="drop-banner" id="dropBanner" hidden>Thả tệp ra để tập bài này</div>
+<input type="file" id="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.flac" hidden aria-label="Tệp nhạc">
+<audio id="probe" preload="metadata" hidden></audio>
+
+<script src="hop-am/hop-am-view.js"></script>
+<script src="tap-dan-player.js"></script>
+<script src="tap-dan.js"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+/* Riêng trang tập đàn. Khung, bảng, nút và màu lấy từ giao-dien.css. */
+.playhead { overflow: clip; }
+.tracks { --namew: 172px; --ctlw: 60px; --statew: 96px; --sharew: 40px; }
+.row.whole { min-height: 76px; }
+.row.part { min-height: 44px; background: var(--panel); }
+.row.part .name { font-weight: 500; }
+.row.part.off .name, .row.part.off .strip { opacity: .4; }
+.name .two { display: block; }
+.name .two small { display: block; }
+.level input { display: block; width: 100%; height: 28px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.icon:disabled, .level input:disabled { opacity: .35; cursor: default; }
+
+/* Đoạn lặp: nền phủ qua mọi dòng, hai mốc kéo nằm ở dòng "Cả bài" */
+.region { position: absolute; top: 30px; bottom: 0; background: var(--accent); opacity: .16; }
+.region.off { opacity: .07; }
+.handle { position: absolute; z-index: 3; top: 0; bottom: 0; width: 28px; margin-left: -14px; padding: 0; border: 0; background: none; cursor: ew-resize; touch-action: none; }
+.handle::before { content: ""; position: absolute; top: 0; bottom: 0; left: 13px; width: 2px; background: var(--accent); }
+.handle::after { content: ""; position: absolute; left: 9px; top: 50%; width: 10px; height: 20px; margin-top: -10px; border-radius: 3px; background: var(--accent); }
+
+.edge { display: inline-flex; flex: none; border: 1px solid var(--field); border-radius: 5px; overflow: hidden; background: var(--panel); }
+.edge button { min-width: 26px; min-height: 24px; padding: 0; border: 0; background: none; text-align: center; font-weight: 500; }
+.edge button:hover:enabled { background: var(--idle); }
+.edge button:disabled { color: var(--soft); opacity: .5; cursor: default; }
+.edge button:focus-visible { outline-offset: -2px; }
+.edge output { min-width: 54px; line-height: 24px; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; border: solid var(--line); border-width: 0 1px; }
+.transport .edge { flex: none; }
+.pair { display: flex; flex: none; gap: 6px; }
+.check { display: inline-flex; align-items: center; gap: 7px; min-height: 26px; white-space: nowrap; cursor: pointer; }
+.check input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+.item:disabled { opacity: .5; cursor: default; }
+
+#hopam { margin-top: 14px; border-top: 1px solid var(--line); }
+#hopam .ha-bars { max-height: max(200px, calc(100vh - 640px)); }
+.keys { margin: 0 0 22px; }
+.keys div { display: grid; grid-template-columns: 110px minmax(0, 1fr); padding: 5px 0; border-bottom: 1px solid var(--line); }
+.keys dt { font-weight: 500; }
+.keys dd { margin: 0; color: var(--soft); }
+
+@media (max-width: 1080px) { .tools { flex-wrap: wrap; } }
+@media (max-width: 760px) {
+  .nav.filter .n { display: none; }
+  .tools { gap: 8px; }
+  .row.whole > .strip { height: 72px; }
+  .row.part > .controls { grid-area: 1 / 2; } .row.part > .level { grid-area: 1 / 3; width: 92px; }
+  .region { top: 34px; }
+}
+@media (hover: none) { .edge button { min-width: 40px; min-height: 36px; } .edge output { line-height: 36px; } .check { min-height: 38px; } .level input { height: 38px; } }
