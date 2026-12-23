@@ -8,9 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="giao-dien.css">
-<link rel="stylesheet" href="hop-am/hop-am.css">
-<link rel="stylesheet" href="tap-dan.css">
+<link rel="stylesheet" href="giao-dien.css?v=5">
+<link rel="stylesheet" href="hop-am/hop-am.css?v=5">
+<link rel="stylesheet" href="tap-dan.css?v=2">
 </head>
 <body data-state="start">
 <div class="app">
@@ -20,7 +20,7 @@
     <div class="nav songs">
       <h2>Bài hát</h2>
       <p class="item" id="songItem" aria-current="true" hidden><span class="text" data-filename></span></p>
-      <button type="button" class="item" data-sample hidden><span class="text">Bài mẫu</span></button>
+      <button type="button" class="item" id="sideSample" data-sample hidden><span class="text">Bài mẫu</span></button>
       <p class="item soft" id="noSong">Chưa mở bài nào</p>
     </div>
     <div class="nav filter" id="presets" role="group" aria-label="Tốc độ, giữ nguyên tông"><h2>Tốc độ, giữ nguyên tông</h2></div>
@@ -33,7 +33,7 @@
 
   <header class="head">
     <div class="title"><h2 id="title" data-filename>Chưa có bài nào</h2><span class="badge" id="badge" hidden></span></div>
-    <p class="facts" id="facts" hidden><span>Dài <b id="length"></b></span><span id="keyFact" hidden>Tông <b id="factKey"></b></span><span id="bpmFact" hidden><b id="factBpm"></b> phách/phút</span></p>
+    <p class="facts" id="facts" hidden><span>Dài <b id="length"></b></span><span id="keyFact" hidden>Tông <b id="factKey"></b></span><span id="bpmFact" hidden><b id="factBpm"></b> phách/phút<span id="factMeter"></span></span></p>
   </header>
 
   <div class="tools" id="loopTools" role="group" aria-label="Đoạn lặp">
@@ -123,8 +123,8 @@
 <input type="file" id="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.flac" hidden aria-label="Tệp nhạc">
 <audio id="probe" preload="metadata" hidden></audio>
 
-<script src="hop-am/hop-am-view.js"></script>
-<script src="tap-dan-player.js"></script>
-<script src="tap-dan.js"></script>
+<script src="hop-am/hop-am-view.js?v=5"></script>
+<script src="tap-dan-player.js?v=2"></script>
+<script src="tap-dan.js?v=2"></script>
 </body>
 </html>

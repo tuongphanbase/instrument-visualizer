@@ -1,6 +1,7 @@
 /* Riêng trang tập đàn. Khung, bảng, nút và màu lấy từ giao-dien.css. */
 .playhead { overflow: clip; }
 .tracks { --namew: 172px; --ctlw: 60px; --statew: 96px; --sharew: 40px; }
+.ticks { user-select: none; -webkit-user-select: none; }
 .row.whole { min-height: 76px; }
 .row.part { min-height: 44px; background: var(--panel); }
 .row.part .name { font-weight: 500; }
@@ -30,6 +31,7 @@
 .item:disabled { opacity: .5; cursor: default; }
 
 #hopam { margin-top: 14px; border-top: 1px solid var(--line); }
+#hopam .ha-facts { display: none; } /* tông và tốc độ đã có ở đầu trang */
 #hopam .ha-bars { max-height: max(200px, calc(100vh - 640px)); }
 .keys { margin: 0 0 22px; }
 .keys div { display: grid; grid-template-columns: 110px minmax(0, 1fr); padding: 5px 0; border-bottom: 1px solid var(--line); }
@@ -41,6 +43,7 @@
   .nav.filter .n { display: none; }
   .tools { gap: 8px; }
   .row.whole > .strip { height: 72px; }
+  .row.part { position: static; z-index: auto; } /* dòng này có hình sóng, nên vạch phát và nền đoạn lặp phải nằm trên */
   .row.part > .controls { grid-area: 1 / 2; } .row.part > .level { grid-area: 1 / 3; width: 92px; }
   .region { top: 34px; }
 }
