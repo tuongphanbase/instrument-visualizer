@@ -106,8 +106,11 @@ async function score() {
   } catch (err) { if (s === mine) { s = null; fail(err); } } finally { mine.busy = false; }
 }
 
+// Nhạc cụ Việt có ngưỡng riêng, không hạ
+const ease = (id, k) => (detector.strict && detector.strict.includes(id) ? 1 : k);
+
 function judge(id, value, step) {
-  const t = s.tracks[id], on = detector.thresholds[id] * s.k, off = on * 0.55, now = s.heard / RATE;
+  const t = s.tracks[id], on = detector.thresholds[id] * ease(id, s.k), off = on * 0.55, now = s.heard / RATE;
   if (s.all < 0.03) value = 0;
   t.last = [...t.last, value].slice(-2);
   t.recent.push(value);
@@ -127,7 +130,7 @@ function judge(id, value, step) {
 function pickSensitivity() {
   const first = Object.values(s.tracks)[0].recent.length;
   if (first < RECENT * 0.4) return;
-  const count = (k) => ids().filter((id) => s.tracks[id].recent.filter((v) => v >= detector.thresholds[id] * k).length >= RECENT / 10).length;
+  const count = (k) => ids().filter((id) => s.tracks[id].recent.filter((v) => v >= detector.thresholds[id] * ease(id, k)).length >= RECENT / 10).length;
   const sure = ids().some((id) => s.tracks[id].on && s.k === 1 && s.tracks[id].sure > 0.7);
   s.k = count(1) >= 2 || sure ? 1 : count(0.6) >= 2 ? 0.6 : count(0.35) > count(0.6) ? 0.35 : 0.6;
   s.unsure = s.k < 1;

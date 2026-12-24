@@ -18,19 +18,20 @@ const DETECTOR = 'yamnet';
 const RATE = 16000;
 let detector = null;
 self.registerDetector = (d) => { detector = d; };
-importScripts('postprocess.js', `detectors/${DETECTOR}/detector.js`, 'detectors/split/split.js', 'detectors/split/combine.js',
+const V = self.location.search || ''; // ?v= của trang, để không trộn tệp cũ còn lưu với tệp mới
+importScripts(`postprocess.js${V}`, `detectors/${DETECTOR}/detector.js${V}`, 'detectors/split/split.js', 'detectors/split/combine.js',
   'hop-am/hop-am-model.js', 'hop-am/hop-am.js');
 
 self.onmessage = async (e) => {
   if (!e.data || e.data.type !== 'analyze') return;
   const { left, right, sampleRate } = e.data, split = sampleRate === 44100;
   const report = (phase) => (value) => self.postMessage({ type: 'progress', phase, value });
-  let pcm;
+  let pcm, first;
   try {
     pcm = split ? toMono16(left, right) : left;
     await detector.load(report('model'));
-    const raw = await detector.run(pcm, report('analyze'));
-    self.postMessage({ type: 'result', result: self.buildResult(pcm, RATE, raw, detector.thresholds), more: split });
+    first = await detector.run(pcm, report('analyze'));
+    self.postMessage({ type: 'result', result: self.buildResult(pcm, RATE, first, detector.thresholds), more: split });
   } catch (err) {
     self.postMessage({ type: 'error', message: String((err && err.stack) || err) });
     return;
@@ -46,11 +47,21 @@ self.onmessage = async (e) => {
       (blocks) => self.postMessage({ type: 'sound', blocks }, blocks.map((b) => b.buffer)));
     self.postMessage({ type: 'soundDone' });
     const raw = await self.listenToParts(detector, pcm, parts, report('listen'));
+    keepFirst(raw.scores, first.scores);
     self.postMessage({ type: 'refined', result: self.buildResult(pcm, RATE, raw, detector.splitThresholds, parts) });
   } catch (err) {
     self.postMessage({ type: 'splitFailed', message: String((err && err.stack) || err) });
   }
 };
+
+/* Tách bài hay làm mờ tiếng nhạc cụ Việt. Chỗ nào lượt 1 đã nghe ra rõ thì lượt 2 giữ lại. */
+function keepFirst(scores, before) {
+  for (const id of detector.strict || []) for (let i = 0; i < scores[id].length; i++) {
+    if (before[id][i] < detector.thresholds[id]) continue;
+    scores[id][i] = Math.max(scores[id][i], before[id][i]);
+    for (const other of detector.hides[id]) scores[other][i] = 0;
+  }
+}
 
 function toMono16(left, right) {
   const push = self.makeResampler(left.length), size = 1 << 18, block = new Float32Array(size);

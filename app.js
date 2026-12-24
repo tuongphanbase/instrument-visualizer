@@ -39,6 +39,7 @@
   let worker = null;
   let fileUrl = null;
   let fileName = '';
+  let lastFile = null;    // để nghe lại đúng bài này sau khi dạy thêm nhạc cụ
   let sampleReady = false; // có tệp bài mẫu trên máy chủ
   // Đang mở bài mẫu thì thanh bên đã có dòng tên bài, nên ẩn nút Bài mẫu để khỏi hiện hai lần
   const showSideSample = () => {
@@ -78,7 +79,7 @@
   }
 
   // Cùng một bài, nhiều cách xem: bảng dòng thời gian, ô hình, hợp âm; thêm trang giải thích
-  const VIEWS = { lanes: 'lanes', tiles: 'tiles', chords: 'hopam', help: 'help' };
+  const VIEWS = { lanes: 'lanes', tiles: 'tiles', chords: 'hopam', teach: 'teach', help: 'help' };
   let view = 'lanes';
 
   function setView(next) {
@@ -90,7 +91,7 @@
   }
   document.querySelectorAll('button[data-view]').forEach((b) => b.addEventListener('click', () => {
     setView(b.dataset.view);
-    if (b.dataset.view === 'help' && $('main').scrollIntoView && innerWidth <= 760) $('main').scrollIntoView();
+    if ((b.dataset.view === 'help' || b.dataset.view === 'teach') && $('main').scrollIntoView && innerWidth <= 760) $('main').scrollIntoView();
   }));
 
   function stopEverything() {
@@ -236,7 +237,7 @@
   // Trả về kết quả nghe nhanh. Nếu worker còn tách bài thì nó cứ chạy tiếp, kết quả kỹ hơn tới qua refine().
   function analyze(sound, id) {
     return new Promise((resolve, reject) => {
-      const w = worker = new Worker('worker.js?v=5');
+      const w = worker = new Worker('worker.js?v=6');
       const { left, right, rate } = sound;
       const player = right && new StemPlayer(rate, left.length);
       let shown = false;
@@ -315,6 +316,7 @@
     const id = stopEverything();
     $('error').hidden = true;
     fileName = file.name || 'Bài nhạc';
+    lastFile = file;
     setState('busy');
     setTitle(fileName);
     showProgress('Đang đọc tệp…', 0.02);
@@ -381,13 +383,16 @@
   let onParts = [true, true, true, true];
   let only = -1;          // đang lọc theo phần nào; -1 là xem tất cả
 
+  let learned = [];       // nhạc cụ Việt mà người dùng đã dạy trên máy này
+  const needsTeaching = (id) => !!INSTRUMENTS[id].teach && !learned.includes(id);
+
   function makeRow(id, live) {
     const info = INSTRUMENTS[id], row = document.createElement('li'), tag = live ? 'button' : 'div';
     row.className = live ? 'row inst' : 'row inst blank';
     row.dataset.id = id;
     // Chuỗi HTML này chỉ gồm nội dung viết sẵn trong instruments.js
     row.innerHTML = '<' + tag + ' class="name"' + (live ? ' type="button"' : '') + '><span class="pic">' + info.svg + '</span><span class="text">' + info.name + '</span>' +
-      (info.note && !live ? '<small>' + info.note + '</small>' : '') + (live ? '<span class="sr">. Nhảy tới đoạn kế tiếp</span>' : '') + '</' + tag + '>' +
+      (!live && (info.note || needsTeaching(id)) ? '<small>' + (needsTeaching(id) ? 'cần dạy trước' : info.note) + '</small>' : '') + (live ? '<span class="sr">. Nhảy tới đoạn kế tiếp</span>' : '') + '</' + tag + '>' +
       (live ? '<span class="slot"></span><span class="state"><i class="dot"></i><span>Nghỉ</span></span><span class="share"></span><div class="strip"><canvas aria-hidden="true"></canvas></div>'
         : '<span></span><span></span><div class="strip"></div>');
     return row;
@@ -897,6 +902,16 @@
     }
   };
   samples.forEach((b) => b.addEventListener('click', playSample));
+
+  /* ---------- Dạy nhạc cụ Việt ---------- */
+
+  DayTrang.mount($('teach'), { onChange: (ids, fresh) => {
+    learned = ids;
+    if (document.body.dataset.state === 'start') { const v = view; showBlank(); setView(v); }
+    $('again').hidden = !(fresh && song && lastFile);
+  } });
+  DayTrang.known().then((ids) => { learned = ids; if (document.body.dataset.state === 'start') showBlank(); }).catch(() => {});
+  $('again').addEventListener('click', () => { $('again').hidden = true; if (lastFile) openFile(lastFile); });
 
   /* ---------- Khởi động ---------- */
 

@@ -20,12 +20,14 @@ Không có bước build. Mọi đường dẫn đều tương đối nên chạ
 
 | Tệp | Việc |
 | --- | --- |
-| `index.html`, `app.js`, `instruments.js` | Trang chính, trình phát, bảng nhạc cụ và dòng thời gian, 17 hình vẽ |
+| `index.html`, `app.js`, `instruments.js` | Trang chính, trình phát, bảng nhạc cụ và dòng thời gian, 20 hình vẽ |
 | `?v=5` sau tên tệp js, css | Tăng số này trong `index.html`, `nghe-tab.html` và `app.js` mỗi lần sửa, để trình duyệt không ghép trang mới với tệp cũ còn lưu |
 | `giao-dien.css` | Giao diện dùng chung cho mọi trang: màu sáng và tối, khung ứng dụng, thanh bên, bảng, thanh phát |
 | `worker.js` | Chạy phân tích ở luồng riêng, hai lượt: nghe nhanh, rồi tách bài và nghe lại. Chọn mô hình ở dòng `DETECTOR` |
 | `postprocess.js` | Biến điểm thô thành lúc bật, lúc tắt và độ sáng, không phụ thuộc mô hình |
 | `detectors/yamnet/` | Mô hình nhận diện nhạc cụ |
+| `detectors/viet/` | Lớp thêm cho đàn tranh, đàn bầu, sáo trúc, xem README ở đó |
+| `day-trang.js`, `day-trang-worker.js`, `day-trang.css` | Mục "Dạy nhạc cụ Việt": học từ bản thu ngay trên trang |
 | `detectors/split/` | Mô hình tách bài: `split.js` cắt bài, ghép tiếng; `net-worker.js`, `unet.js` chạy bốn mạng ở luồng phụ; `combine.js` ghép điểm |
 | `vendor/` | TensorFlow.js 4.22 (Apache-2.0) |
 | `stems.js` | Phát bốn phần đã tách, bật tắt từng phần khi nghe, xuất tệp WAV |
@@ -48,7 +50,7 @@ Viết `detectors/<tên>/detector.js` gọi `registerDetector({ load, run, thres
 | Riêng trống sau khi tách | 89% | 83% |
 | Riêng bass sau khi tách | 94% | 94% |
 
-Ngưỡng được chọn trên chính bộ này nên số hơi đẹp. Khi chọn ngưỡng trên nửa bộ và đo trên nửa kia, lượt tách bài được khoảng 55 đến 59% đúng và tìm được 47 đến 54%. Nhạc cụ dân tộc Việt Nam chưa được nhận riêng.
+Ngưỡng được chọn trên chính bộ này nên số hơi đẹp. Khi chọn ngưỡng trên nửa bộ và đo trên nửa kia, lượt tách bài được khoảng 55 đến 59% đúng và tìm được 47 đến 54%. Đàn tranh đã nhận được bản đầu, đàn bầu và sáo trúc cần dạy bằng bản thu, xem `detectors/viet/README.md`.
 
 Thử thêm trên 8 bài rock và metal thật có sẵn tiếng guitar riêng: phần lúc có guitar mà trang nghe ra tăng từ khoảng 42% lên 61%, cùng một ngưỡng. Một bài gần như không ra guitar ở cả hai lượt.
 

@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="giao-dien.css?v=5">
+<link rel="stylesheet" href="day-trang.css?v=6">
 <link rel="stylesheet" href="hop-am/hop-am.css?v=5">
 </head>
 <body data-state="start">
@@ -27,6 +28,7 @@
       <h2>Khác</h2>
       <a class="item" id="practiceLink" href="tap-dan.html" hidden><span class="text">Tập đàn theo bài</span></a>
       <a class="item" id="liveLink" href="nghe-tab.html" hidden><span class="text">Nghe từ link YouTube</span></a>
+      <button type="button" class="item" data-view="teach" aria-pressed="false"><span class="text">Dạy nhạc cụ Việt</span></button>
       <button type="button" class="item" data-view="help" aria-pressed="false"><span class="text">Trang này nghe thế nào?</span></button>
     </div>
   </aside>
@@ -42,9 +44,10 @@
   </header>
 
   <div class="tools">
-    <p class="now grow" id="idle">Trang này nghe được 17 nhóm nhạc cụ.</p>
+    <p class="now grow" id="idle">Trang này nghe được 18 nhóm nhạc cụ, có đàn tranh. Đàn bầu và sáo trúc thì bạn dạy cho trang.</p>
     <p class="now grow" id="now" hidden><span id="nowLabel" class="soft"></span> <b id="nowNames"></b></p>
     <button type="button" class="chordnow" id="chordNow" data-view="chords" hidden>Hợp âm <b id="chordName"></b></button>
+    <button type="button" class="btn small" id="again" hidden>Nghe lại bài này</button>
     <div class="set" id="parts" hidden>
       <button type="button" class="btn quiet small" id="karaoke">Tắt giọng hát</button>
       <button type="button" class="btn quiet small" id="allParts">Bật tất cả</button>
@@ -87,16 +90,18 @@
       <p class="foot" id="scoreHint" hidden>Bấm hoặc kéo trên dòng thời gian để tua. Bấm vào tên một nhạc cụ để nhảy tới đoạn kế tiếp của nó.<span id="partHint" hidden> Hình loa để tắt bật một phần, hình tai nghe để chỉ nghe phần đó.</span></p>
       <p class="foot" id="partsSave" hidden>Mỗi phần tải về là một tệp WAV, khoảng <span id="partSize"></span>. Máy tách nên mỗi phần vẫn có thể lẫn chút tiếng của phần khác.</p>
       <p class="foot" id="partsHere" hidden>Máy tách nên mỗi phần vẫn có thể lẫn chút tiếng của phần khác. Nút tải về chỉ có khi mở trang này trên GitHub.</p>
-      <p class="foot" id="honest" hidden>Kết quả có thể sai hoặc thiếu, nhất là khi nhiều nhạc cụ chơi cùng lúc. Nhạc cụ dân tộc Việt Nam như đàn tranh, đàn bầu, sáo trúc chưa được nhận ra riêng và có thể hiện thành một nhạc cụ gần giống.</p>
+      <p class="foot" id="honest" hidden>Kết quả có thể sai hoặc thiếu, nhất là khi nhiều nhạc cụ chơi cùng lúc. Đàn tranh là bản thử, mới học từ một cây đàn. Đàn bầu và sáo trúc chỉ hiện ra sau khi bạn <button type="button" class="link" data-view="teach">dạy cho trang</button>.</p>
     </section>
     <section id="tiles" aria-label="Các nhạc cụ" hidden><div id="stage" class="stage"></div></section>
     <section id="hopam" hidden></section>
+    <section id="teach" hidden></section>
     <section id="help" class="prose" hidden>
       <h2>Trang này nghe nhạc thế nào?</h2>
       <p>Mọi việc chạy ngay trong trình duyệt của bạn. Tệp nhạc không được tải lên đâu cả.</p>
       <p>Trang nghe hai lượt. Lượt đầu nghe nhanh cả bài bằng YAMNet, mô hình nhận biết âm thanh mở của Google, để bạn có kết quả tạm ngay. Lượt sau dùng Spleeter, mô hình tách nhạc mở của Deezer, chia bài thành trống, bass, giọng hát và phần còn lại, rồi nghe lại từng phần.</p>
       <p>Lần đầu trang phải tải khoảng 39 MB để tách bài. Bài dài hơn 12 phút thì chỉ có lượt nghe nhanh.</p>
       <p>Mỗi lần nó nghe khoảng một giây nhạc rồi đoán trong đó có những nhạc cụ nào. Vì vậy ô nhạc cụ có thể sáng hoặc tắt lệch tới nửa giây.</p>
+      <p>YAMNet không biết nhạc cụ Việt, nên trang có thêm một lớp nhỏ cho đàn tranh, đàn bầu và sáo trúc. Đàn tranh học sẵn từ bản thu mở của một cây đàn, có thể sót ở cây khác. Hai nhạc cụ còn lại chưa có bản thu mở phù hợp, nên bạn dạy bằng bản thu của mình.</p>
       <p>Những nhạc cụ có tiếng giống nhau dễ bị nhầm với nhau, và tiếng nhỏ dễ bị tiếng to che mất.</p>
       <p>Sau khi tách, trống và bass được nhận ra tốt nhất. Bài phối dày, có nhiều nhạc cụ điện tử, thì các nhạc cụ khác vẫn dễ bị sót.</p>
     </section>
@@ -123,9 +128,11 @@
 <input type="file" id="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.flac" hidden aria-label="Tệp nhạc">
 <audio id="audio" preload="auto" hidden></audio>
 
-<script src="instruments.js?v=5"></script>
+<script src="instruments.js?v=6"></script>
 <script src="stems.js?v=5"></script>
 <script src="hop-am/hop-am-view.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="detectors/viet/viet.js?v=6"></script>
+<script src="day-trang.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

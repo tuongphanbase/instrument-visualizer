@@ -1,0 +1,17 @@
+/* Phần "Dạy nhạc cụ Việt" trong trang nhạc cụ. Màu và cỡ lấy từ giao-dien.css. */
+.teachhead { padding-bottom: 14px; }
+.teach { border-top: 1px solid var(--line); }
+.teach li { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 16px; border-bottom: 1px solid var(--line); }
+.teach .pic { width: 36px; height: 36px; }
+.teach .pic svg { filter: grayscale(1); opacity: 1; }
+.teach .what { flex: 1; display: flex; flex-direction: column; gap: 1px; }
+.teach .what b { font-weight: 600; }
+.teach .do { display: flex; gap: 6px; flex: none; }
+.teachbusy { padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--side); }
+.teachbusy .bar { margin: 6px 0 10px; }
+#teach > .foot { margin-top: 12px; }
+#teach > .foot.error { margin: 12px 16px 0; padding: 8px 12px; color: var(--bad); }
+#teach .prose h3 { margin-top: 4px; }
+#teach .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.link { padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; }
+@media (max-width: 760px) { .teach li { flex-wrap: wrap; padding: 10px 12px; } .teach .do { flex: 1 0 100%; padding-left: 48px; } .teachbusy { padding: 12px; } }

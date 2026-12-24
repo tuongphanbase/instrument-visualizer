@@ -45,9 +45,10 @@
     if (parts) { env.pulse = envelopes(parts.drums, sr, n).pulse; env.low = envelopes(parts.bass, sr, n).all; }
     const sure = pick(raw, thresholds, env, duration, n);
     let instruments = sure, unsure = false;
+    const fixed = self.Viet ? self.Viet.IDS : []; // nhạc cụ Việt có ngưỡng riêng, không hạ
     for (const k of [0.6, 0.35]) {
       if (instruments.length >= 2 || (sure[0] && (parts || sure[0].confidence > 0.5))) break;
-      const more = pick(raw, Object.fromEntries(Object.entries(thresholds).map(([id, v]) => [id, v * k])), env, duration, n);
+      const more = pick(raw, Object.fromEntries(Object.entries(thresholds).map(([id, v]) => [id, fixed.includes(id) ? v : v * k])), env, duration, n);
       if (more.length > instruments.length) { instruments = more; unsure = true; }
     }
     instruments.sort((a, b) => b.share - a.share);

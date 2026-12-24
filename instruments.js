@@ -1,4 +1,4 @@
-/* 17 nhạc cụ vẽ bằng SVG phẳng, khung 120 x 120, chân chạm mép dưới.
+/* 20 nhạc cụ vẽ bằng SVG phẳng, khung 120 x 120, chân chạm mép dưới.
    Không dùng id hay gradient bên trong để nhiều hình cùng nằm trên một trang mà không đụng nhau. */
 (function () {
   'use strict';
@@ -277,6 +277,35 @@
         dots(range(16, (i) => [60 + 28 * Math.cos(i * Math.PI / 8), 86 + 28 * Math.sin(i * Math.PI / 8)].map((v) => +v.toFixed(1))), 1.7, '#6d747b') +
         '<path d="M56.5 50H63.5V66H56.5Z" fill="#6b3a1c"/><path d="M50 94H70V97.5H50Z" fill="#8d5226"/><path d="M55 108H65L63 114H57Z" fill="#6d747b"/>' +
         lines(range(5, (i) => [57.4 + i * 1.3, -1, 54.5 + i * 2.7, 108]), '#7d6a55', 0.7) + '</g>')
+    },
+
+    // Nhạc cụ Việt: nhận bằng lớp riêng trong detectors/viet. teach: chưa có sẵn, người dùng phải dạy trước
+    tranh: {
+      name: 'Đàn tranh', color: '#7a4a10',
+      svg: svg('<g transform="rotate(-24 60 66)">' +
+        '<path d="M4 58Q60 44 116 54L118 78Q60 72 4 90Z" fill="#a9622c"/><path d="M8 61Q60 48 112 57L113.5 74Q60 68 8 86Z" fill="#d9a066"/>' +
+        '<path d="M4 58L10 57V89L4 90Z M112 53.6L117 54.2L118 78L113 77.6Z" fill="#6b3a1c"/>' +
+        // dây đàn, con nhạn đỡ dây chạy chéo mặt đàn
+        lines(range(8, (i) => [10, 62 + i * 3.3, 113, 57 + i * 2.6]), '#fff3dc', 0.8) +
+        range(8, (i) => `<path d="M${36 + i * 7.4} ${(64.6 + i * 1.7).toFixed(1)}l2.4 -6.4l2.4 6.4z" fill="#5a2f14"/>`).join('') +
+        '<path d="M14 90V101M108 77V90" stroke="#6b3a1c" stroke-width="4" stroke-linecap="round"/></g>')
+    },
+
+    bau: {
+      name: 'Đàn bầu', teach: true, color: '#8a2f1c',
+      svg: svg('<path d="M8 84L112 78V96L8 104Z" fill="#a9622c"/><path d="M8 84L112 78V82L8 89Z" fill="#d9a066"/>' +
+        '<path d="M12 103V113M106 96V108" stroke="#6b3a1c" stroke-width="5" stroke-linecap="round"/>' +
+        // cần đàn cong, bầu đàn và một dây duy nhất
+        '<path d="M24 84Q26 48 10 14" stroke="#6b3a1c" stroke-width="3.6" fill="none" stroke-linecap="round"/>' +
+        '<path d="M17 56Q13 46 20 43Q22 38 27 42Q35 46 31 57Q29 65 23 65Q18 64 17 56Z" fill="#e0a868"/><path d="M19 47Q24 44 30 48" stroke="#a9622c" stroke-width="1.6" fill="none"/>' +
+        lines([[24.5, 56, 102, 79]], '#4a4f59', 1.4) + '<path d="M99 72H105V80H99Z" fill="#241719"/>')
+    },
+
+    sao: {
+      name: 'Sáo trúc', teach: true, color: '#4c6b1f',
+      svg: svg('<g transform="rotate(-32 60 60)"><rect x="2" y="53" width="116" height="14" rx="5" fill="#c9a24d"/><path d="M4 56H116" stroke="#ecd08a" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<path d="M12 53H16V67H12Z M42 53H45V67H42Z M106 53H110V67H106Z" fill="#8c2f24"/>' +
+        '<ellipse cx="28" cy="60" rx="4.2" ry="3.2" fill="#241719"/>' + dots(range(6, (i) => [54 + i * 8.6, 60]), 2.5, '#241719') + '</g>')
     }
   };
 })();
