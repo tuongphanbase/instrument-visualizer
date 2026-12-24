@@ -53,8 +53,8 @@
     $('startPanel').hidden = state !== 'start';
     $('busyPanel').hidden = state !== 'busy';
     $('playline').hidden = $('facts').hidden = $('say').hidden = !ready;
-    showSideSample();
-    $('songItem').hidden = state === 'start'; $('noSong').hidden = state !== 'start';
+    showSamples();
+    $('songItem').hidden = state === 'start'; $('noSong').hidden = state !== 'start' || found.size > 0;
     $('play').disabled = $('seek').disabled = $('setA').disabled = $('setB').disabled = !ready;
     presets.forEach(([, b]) => { b.disabled = !ready; });
     if (state === 'start') document.querySelectorAll('#title').forEach((el) => { el.textContent = 'Chưa có bài nào'; });
@@ -69,13 +69,15 @@
   }
 
   // Đang mở bài mẫu thì thanh bên đã có dòng tên bài, nên ẩn nút Bài mẫu để khỏi hiện hai lần
-  let sampleReady = false, songName = '';
-  function showSideSample() { $('sideSample').hidden = !sampleReady || (document.body.dataset.state !== 'start' && songName === 'Bài mẫu'); }
+  const samples = [...document.querySelectorAll('[data-sample]')], SAMPLES = { 'bai-mau': 'Bài mẫu', 'dan-tranh-mau': 'Bài mẫu đàn tranh' }, found = new Set();
+  let songName = '';
+  function showSamples() { samples.forEach((b) => { b.hidden = !found.has(b.dataset.sample) || (b.classList.contains('item') && document.body.dataset.state !== 'start' && songName === SAMPLES[b.dataset.sample]); }); }
 
   function stopEverything() {
     run++;
     if (worker) { worker.terminate(); worker = null; }
     if (player) { player.close(); player = null; }
+    tranh.close();
     song = null;
     $('play').classList.remove('on');
     return run;
@@ -181,8 +183,9 @@
       if (left.length > (MAX_SECONDS + 1) * RATE) fail('long');
       const { peaks, top } = findPeaks(left, right);
       if (top < 1e-3) fail('silent');
-      song = { duration: left.length / RATE, peaks, top, parts: null, beats: [], bpm: null };
-      player = new PracticePlayer({ sampleRate: RATE, frames: left.length, full: toBlob(left, right) });
+      const full = toBlob(left, right);
+      song = { duration: left.length / RATE, peaks, top, parts: null, beats: [], bpm: null, sound: { blob: full, rate: RATE, split: false } };
+      player = new PracticePlayer({ sampleRate: RATE, frames: left.length, full });
       showSong();
       analyze(left, right, id);
     } catch (e) {
@@ -204,7 +207,7 @@
       console.error('tap-dan-worker:', detail);
       finish();
       if (!chordsDone) noChords();
-      showSplit('failed'); showBadge('');
+      showSplit('failed'); showBadge(''); tranh.ready();
     };
     w.onerror = (e) => { if (e.preventDefault) e.preventDefault(); crash(e.message); };
     w.onmessageerror = () => crash('messageerror');
@@ -216,7 +219,10 @@
       else if (data.type === 'sound') { sketch(data.blocks); data.blocks.forEach((b, i) => chunks[i].push(new Blob([b]))); drawWave(); }
       else if (data.type === 'soundDone') {
         finish();
-        player.setParts(chunks.map((c) => new Blob(c)));
+        const blobs = chunks.map((c) => new Blob(c));
+        player.setParts(blobs);
+        song.sound = { blob: blobs[2], rate: RATE, split: true };
+        tranh.ready();
         mixer.forEach((m) => { m.ready = true; });
         drawParts();
         showSplit(null); showBadge('good');
@@ -257,7 +263,8 @@
     $('splitBar').firstElementChild.style.transform = 'scaleX(' + at.toFixed(3) + ')';
   }
 
-  const chordView = HopAmView.mount($('hopam'), { onSeek: (t) => seekTo(t) });
+  const chordView = HopAmView.mount($('hopam'), { onSeek: (t) => pressTo(t, 'Hợp âm') });
+  const tranh = TapDanTranh.mount($('tranh'), { onSeek: (t) => pressTo(t, 'Nốt'), getSound: () => song && song.sound });
 
   function noChords() { $('hopamText').textContent = MSG.chordsFailed; }
   const pretty = (s) => s.replace('#', '♯').replace(/^([A-G])b/, '$1♭');
@@ -288,6 +295,7 @@
     $('hopam').hidden = $('keyFact').hidden = $('bpmFact').hidden = true; $('hopamText').hidden = false; $('hopamText').textContent = MSG.chordsWait;
     chordView.clear();
     $('snapBox').hidden = true;
+    tranh.open(song.duration);
     setState('work');
     showSplit('wait'); showBadge('warn');
     setRate(100); drawParts(); drawMark(); drawWave(); paint();
@@ -307,7 +315,7 @@
   function paint() {
     if (!song) return;
     const t = clamp(player.currentTime, 0, song.duration), label = time(t);
-    chordView.tick(t);
+    chordView.tick(t); tranh.tick(t);
     $('head').style.transform = 'translateX(' + (t / song.duration * 100).toFixed(3) + '%)';
     $('seek').value = t;
     if ($('cur').textContent !== label) { $('cur').textContent = label; $('seek').setAttribute('aria-valuetext', label + ' trên ' + time(song.duration)); }
@@ -322,7 +330,26 @@
     p.play().catch((e) => { console.error(e); if (player === p) showPlayError(); });
   }
 
-  function seekTo(t) { if (player) player.currentTime = clamp(t, 0, song.duration); }
+  const outside = (t) => mark.on && (t < mark.a - 0.05 || t >= mark.b);
+  // Tự tua ra ngoài đoạn lặp thì lặp tắt, đoạn vẫn còn đó để bật lại
+  function seekTo(t) {
+    if (!player) return;
+    t = clamp(t, 0, song.duration);
+    if (outside(t)) setMark({ on: false });
+    player.currentTime = t;
+  }
+  // Bấm hợp âm hoặc nốt nằm ngoài đoạn đang lặp thì ở lại trong đoạn, chỉ nhắc một câu
+  let sayTimer = 0;
+  function pressTo(t, what) {
+    if (!outside(t)) { seekTo(t); return; }
+    $('say').textContent = what + ' này nằm ngoài đoạn đang lặp. Bấm Lặp để tắt lặp, rồi bấm lại.';
+    clearTimeout(sayTimer); sayTimer = setTimeout(() => { if (song) drawMark(); }, 5000);
+  }
+  // Phím mũi tên: đang lặp thì không vượt ra khỏi đoạn
+  function skip(by) {
+    const t = player.currentTime + by;
+    seekTo(mark.on && !outside(player.currentTime) ? clamp(t, mark.a, mark.b - 0.01) : t);
+  }
 
   /* ---------- Hình sóng ---------- */
 
@@ -344,6 +371,7 @@
 
   function drawWave() {
     if (!song) return;
+    tranh.redraw();
     const css = getComputedStyle(document.documentElement), color = (v) => css.getPropertyValue(v).trim() || '#596273';
     drawStrip($('wave').firstElementChild, song.peaks, color('--soft'), 12);
     partRows.forEach((r, i) => drawStrip(r.canvas, song.parts && song.parts[i], color('--p' + i), 8));
@@ -530,8 +558,8 @@
     if (!song || e.ctrlKey || e.metaKey || e.altKey) return;
     const el = e.target, range = el.matches && el.matches('input[type=range]'), button = el.closest && el.closest('button, summary, input[type=checkbox]');
     if (e.key === ' ' || e.key === 'Spacebar') { if (button) return; e.preventDefault(); togglePlay(); return; }
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { if (range) return; e.preventDefault(); seekTo(player.currentTime + (e.key === 'ArrowLeft' ? -2 : 2)); return; }
-    const act = { a: setA, b: setB, l: toggleLoop, '-': () => setRate(percent - 5), '=': () => setRate(percent + 5), '+': () => setRate(percent + 5) }[e.key.toLowerCase()];
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { if (range) return; e.preventDefault(); skip(e.key === 'ArrowLeft' ? -2 : 2); return; }
+    const act = { a: setA, b: setB, l: toggleLoop, ',': () => tranh.step(-1), '.': () => tranh.step(1), '-': () => setRate(percent - 5), '=': () => setRate(percent + 5), '+': () => setRate(percent + 5) }[e.key.toLowerCase()];
     if (act && !e.repeat) { e.preventDefault(); act(); }
   });
   // Bấm nút bằng chuột thì trả phím cách lại cho nút phát
@@ -566,20 +594,24 @@
     if (file) openFile(file);
   });
 
-  const samples = [...document.querySelectorAll('[data-sample]')], SAMPLE = 'sample/bai-mau.mp3', isPage = (res) => /text\/html/.test(res.headers.get('content-type') || '');
-  fetch(SAMPLE, { method: 'HEAD' }).then((res) => { sampleReady = res.ok && !isPage(res); $('sample').hidden = !sampleReady; showSideSample(); }).catch(() => { /* không có bài mẫu thì nút vẫn ẩn */ });
-  samples.forEach((b) => b.addEventListener('click', async () => {
-    const id = stopEverything();
-    samples.forEach((x) => { x.disabled = true; });
-    try {
-      const res = await fetch(SAMPLE);
-      if (!res.ok || isPage(res)) throw new Error('HTTP ' + res.status);
-      const blob = await res.blob();
-      if (id === run) openFile(new File([blob], 'Bài mẫu', { type: 'audio/mpeg' }));
-    } catch (e) {
-      if (id === run) goStart(MSG.sample);
-    } finally { samples.forEach((x) => { x.disabled = false; }); }
-  }));
+  // Hai bài mẫu: một bài ban nhạc, một bài đàn tranh. Tệp nào không có thì nút của nó vẫn ẩn.
+  const isPage = (res) => /text\/html/.test(res.headers.get('content-type') || '');
+  samples.forEach((b) => {
+    const url = 'sample/' + b.dataset.sample + '.mp3', name = SAMPLES[b.dataset.sample];
+    fetch(url, { method: 'HEAD' }).then((res) => { if (!res.ok || isPage(res)) return; found.add(b.dataset.sample); $('noSong').hidden = true; showSamples(); }).catch(() => { /* không có mạng thì thôi */ });
+    b.addEventListener('click', async () => {
+      const id = stopEverything();
+      samples.forEach((x) => { x.disabled = true; });
+      try {
+        const res = await fetch(url);
+        if (!res.ok || isPage(res)) throw new Error('HTTP ' + res.status);
+        const blob = await res.blob();
+        if (id === run) openFile(new File([blob], name, { type: 'audio/mpeg' }));
+      } catch (e) {
+        if (id === run) goStart(MSG.sample);
+      } finally { samples.forEach((x) => { x.disabled = false; }); }
+    });
+  });
 
   /* ---------- Trang phím tắt, liên kết ---------- */
 

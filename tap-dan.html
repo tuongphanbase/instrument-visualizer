@@ -10,7 +10,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="giao-dien.css?v=5">
 <link rel="stylesheet" href="hop-am/hop-am.css?v=5">
-<link rel="stylesheet" href="tap-dan.css?v=2">
+<link rel="stylesheet" href="tap-dan.css?v=3">
+<link rel="stylesheet" href="tap-dan-tranh.css?v=3">
 </head>
 <body data-state="start">
 <div class="app">
@@ -20,7 +21,8 @@
     <div class="nav songs">
       <h2>Bài hát</h2>
       <p class="item" id="songItem" aria-current="true" hidden><span class="text" data-filename></span></p>
-      <button type="button" class="item" id="sideSample" data-sample hidden><span class="text">Bài mẫu</span></button>
+      <button type="button" class="item" id="sideSample" data-sample="bai-mau" hidden><span class="text">Bài mẫu</span></button>
+      <button type="button" class="item" data-sample="dan-tranh-mau" hidden><span class="text">Bài mẫu đàn tranh</span></button>
       <p class="item soft" id="noSong">Chưa mở bài nào</p>
     </div>
     <div class="nav filter" id="presets" role="group" aria-label="Tốc độ, giữ nguyên tông"><h2>Tốc độ, giữ nguyên tông</h2></div>
@@ -62,7 +64,8 @@
             <p>Mp3, wav, m4a, ogg hoặc flac, dài tối đa 12 phút. Tệp không rời khỏi máy của bạn. <span class="drag-hint">Bạn cũng có thể kéo tệp thả vào bất cứ chỗ nào trên trang.</span></p>
             <div class="actions">
               <button type="button" class="btn" id="chooseHere">Mở tệp nhạc</button>
-              <button type="button" class="btn quiet" id="sample" data-sample hidden>Thử với bài mẫu</button>
+              <button type="button" class="btn quiet" id="sample" data-sample="bai-mau" hidden>Thử với bài mẫu</button>
+              <button type="button" class="btn quiet" data-sample="dan-tranh-mau" hidden>Thử với bài đàn tranh</button>
             </div>
           </div>
         </div>
@@ -82,6 +85,7 @@
       </section>
       <p class="foot strong" id="say" role="status" hidden></p>
       <p class="foot" id="honest">Guitar, piano, dây và kèn nằm chung trong "Phần còn lại", trang chưa tắt riêng từng cây được. Máy tách nên mỗi phần vẫn có thể lẫn chút tiếng của phần khác.</p>
+      <section id="tranh" hidden></section>
       <section id="hopam" hidden></section>
       <p class="foot" id="hopamText" hidden></p>
     </div>
@@ -92,13 +96,14 @@
         <div><dt>← →</dt><dd>Tua 2 giây</dd></div>
         <div><dt>A, B</dt><dd>Đặt đầu đoạn, đặt cuối đoạn</dd></div>
         <div><dt>L</dt><dd>Bật hoặc tắt lặp</dd></div>
+        <div><dt>, .</dt><dd>Nốt đàn tranh trước, nốt sau</dd></div>
         <div><dt>− =</dt><dd>Chậm lại hoặc nhanh thêm 5%</dd></div>
       </dl>
       <h2>Cách trang này làm việc</h2>
       <p>Mọi việc chạy ngay trong trình duyệt của bạn. Tệp nhạc không được tải lên đâu cả.</p>
       <p>Lần đầu trang phải tải khoảng 39 MB để tách bài. Trong lúc tách, bạn vẫn nghe, phát chậm và lặp đoạn được.</p>
       <p>Tốc độ càng chậm thì tiếng càng dễ bị nhòe, nhất là trống. Ở 100% trang phát thẳng, không qua xử lý.</p>
-      <p>Tách bài dùng Spleeter của Deezer, giữ tông khi đổi tốc độ dùng Signalsmith Stretch, cả hai đều là mã mở theo giấy phép MIT.</p>
+      <p>Tách bài dùng Spleeter của Deezer, giữ tông khi đổi tốc độ dùng Signalsmith Stretch, cả hai đều là mã mở theo giấy phép MIT. Nghe nốt đàn tranh dùng Basic Pitch của Spotify, giấy phép Apache 2.0.</p>
     </section>
     <noscript><p>Trang này cần JavaScript để chạy. Bạn bật JavaScript rồi tải lại trang nhé.</p></noscript>
   </main>
@@ -124,7 +129,8 @@
 <audio id="probe" preload="metadata" hidden></audio>
 
 <script src="hop-am/hop-am-view.js?v=5"></script>
-<script src="tap-dan-player.js?v=2"></script>
-<script src="tap-dan.js?v=2"></script>
+<script src="tap-dan-player.js?v=3"></script>
+<script src="tap-dan-tranh.js?v=3"></script>
+<script src="tap-dan.js?v=3"></script>
 </body>
 </html>

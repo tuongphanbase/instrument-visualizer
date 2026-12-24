@@ -1,0 +1,18 @@
+/* Khung "Nốt đàn tranh" của trang tập đàn. Màu lấy từ giao-dien.css. */
+.tranh { margin-top: 14px; border-top: 1px solid var(--line); }
+.tranh > header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.tranh > header h2 { font-size: 13px; font-weight: 600; }
+.tranh > header p { flex: 1 1 260px; }
+.dt-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 6px 16px; border-bottom: 1px solid var(--line); background: var(--side); }
+.dt-tools label { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.dt-tools select { min-height: 26px; padding: 1px 6px; border: 1px solid var(--field); border-radius: 5px; background: var(--panel); color: var(--ink); font: inherit; }
+.dt-now { display: flex; align-items: baseline; gap: 16px; padding: 10px 16px; min-height: 58px; }
+.dt-now b { min-width: 92px; font-size: 28px; line-height: 1.2; font-weight: 600; }
+.dt-box { border: solid var(--line); border-width: 1px 0; }
+.dt-box canvas { display: block; width: 100%; cursor: pointer; touch-action: pan-y; }
+.dt-note { max-width: 90ch; padding: 10px 16px 0; color: var(--soft); }
+@media (max-width: 760px) {
+  .tranh > header, .dt-tools, .dt-now, .dt-note { padding-left: 12px; padding-right: 12px; }
+  .dt-now { gap: 10px; } .dt-now b { min-width: 74px; font-size: 24px; }
+}
+@media (hover: none) { .dt-tools select { min-height: 36px; } }
