@@ -10,7 +10,7 @@
  * Những gì đã học nằm trong IndexedDB của trình duyệt, chỉ gồm các con số đã rút gọn, không có âm thanh.
  * Cách tạo base.bin và bank.bin: xem README.md trong thư mục này. */
 (() => {
-  const DIR = 'detectors/viet/', IN = 1024, K = 128, LIMIT = 0.2, IDS = ['tranh', 'bau', 'sao'], MOST = 6000, VERSION = 6;
+  const DIR = 'detectors/viet/', IN = 1024, K = 128, LIMIT = 0.2, IDS = ['tranh', 'bau', 'sao'], MOST = 6000, VERSION = 7;
   let base = null, bank = null, spec = null, heads = {};
 
   /* ---------- Cất và lấy ---------- */
@@ -125,8 +125,18 @@
   }
   const join = (list) => { const out = new Int8Array(list.reduce((s, a) => s + a.length, 0)); let at = 0; for (const a of list) { out.set(a, at); at += a.length; } return out; };
 
+  // Bỏ những dòng của nhạc cụ quá giống, xếp theo số thứ tự tăng dần trong viet.json
+  function without(a, skip) {
+    if (!skip || !skip.length) return a;
+    const out = new Int8Array(a.length - skip.length * K);
+    for (let r = 0, at = 0, s = 0; r < rows(a); r++) { if (skip[s] === r) { s++; continue; } out.set(a.subarray(r * K, r * K + K), at); at += K; }
+    return out;
+  }
+
   /* parts: { study, check } là Float32Array gồm các dòng 128 số; check để riêng, chỉ dùng để chấm.
-   * keep: học thêm vào những gì đã có. Ngưỡng đặt sao cho chỉ 0,5% tiếng của nhạc cụ khác lọt qua. */
+   * keep: học thêm vào những gì đã có. Ngưỡng đặt sao cho chỉ 0,5% tiếng của nhạc cụ khác lọt qua.
+   * spec.kin[id]: nhạc cụ gần như cùng loại (sáo Tây, recorder, ocarina với sáo trúc). Không bắt trang phân biệt với chúng,
+   * vì làm vậy thì cây sáo khác cây đã dạy hay bị bỏ sót. Đổi lại, sáo Tây có thể bị gọi là sáo trúc. */
   async function learn(id, { study, check, seconds, files }, keep) {
     if (!bank) {
       const b = await (await bytes('bank.bin')).arrayBuffer();
@@ -135,8 +145,9 @@
     const mine = await saved(), old = keep && mine[id], own = squeeze(study), held = squeeze(check);
     const others = Object.keys(mine).filter((k) => k !== id).map((k) => thin(mine[k].seen, 1000));
     if (id !== 'tranh') others.push(bank.tranh);
-    const no = [bank.no, ...others], extra = [...(old ? [old.seen] : []), ...(id === 'tranh' ? [bank.tranh] : [])];
-    const fit = (yes) => { const h = solve(yes, no), g = marks(h, bank.guard).sort(); h.b -= Math.max(0, g[Math.floor(0.995 * (g.length - 1))]); return h; };
+    const kin = (spec.kin && spec.kin[id]) || {}, guard = without(bank.guard, kin.guard);
+    const no = [without(bank.no, kin.no), ...others], extra = [...(old ? [old.seen] : []), ...(id === 'tranh' ? [bank.tranh] : [])];
+    const fit = (yes) => { const h = solve(yes, no), g = marks(h, guard).sort(); h.b -= Math.max(0, g[Math.floor(0.995 * (g.length - 1))]); return h; };
     let found = null;
     if (held.length) { const m = marks(fit([own, ...extra]), held); found = m.filter((v) => v >= 0).length / m.length; }
     const seen = thin(join([own, held, ...(old ? [old.seen] : [])]), MOST), h = fit(id === 'tranh' ? [seen, bank.tranh] : [seen]);

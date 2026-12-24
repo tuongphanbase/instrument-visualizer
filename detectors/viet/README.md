@@ -21,12 +21,25 @@ Mọi đoạn thử đều từ cùng một cây đàn tranh với đoạn dùng
 
 Bạn chọn bản thu độc tấu, trang học trong máy của bạn rồi cất kết quả trong trình duyệt. Bản thu không gửi đi đâu. Kết quả là các con số, lưu ra tệp và mở lại ở máy khác được.
 
-Đã thử bằng cách dạy sáo flute và đàn hạc từ một bộ tiếng rồi hỏi trên bộ khác. Một phút là đủ, bốn phút không hơn. Khi độc tấu, sáo flute nghe ra 20/26 và 21/21 đoạn, đàn hạc 16/24 và 17/21. Khi có nhạc cụ khác đánh cùng thì chỉ còn khoảng một phần ba đến hai phần ba. Nhạc cụ rất giống nhau, như hai loại sáo, vẫn có thể lẫn.
+Bộ thử không có sáo trúc thật, nên phần dạy được đo bằng sáo Tây: dạy "sáo trúc" từ một phút tiếng của một cây sáo, rồi hỏi trên cây sáo của bộ tiếng khác. Lặp lại với ba cây, mỗi đoạn 8 giây:
+
+| | v6 | v7 |
+| --- | --- | --- |
+| Cây sáo khác, độc tấu | 38/136 | 102/136 |
+| Cây sáo khác, có nhạc cụ khác đánh cùng | 4/104 | 32/104 |
+
+Bản v6 bắt trang phân biệt sáo trúc với sáo Tây, nên cây sáo khác cây đã dạy hay bị bỏ sót. Từ v7, khi học sáo trúc trang bỏ các dòng của sáo Tây, recorder và ocarina ra khỏi nhóm "không phải". Đổi lại, sáo Tây dễ bị gọi là sáo trúc. Đo khả năng nhầm bằng một bộ số chưa từng nghe các bộ tiếng thử, cộng cả ba lần dạy:
+
+- Sáo Tây, recorder, ocarina bị gọi là sáo trúc: 20/48 đoạn.
+- Nhạc cụ không phải sáo bị gọi là sáo trúc: 4/297 đoạn, là đàn hạc và oboe.
+- Đàn tranh bị gọi là sáo trúc: 0/150 đoạn. Phần nhận đàn tranh không đổi so với v6.
+
+Bản v6 từng ghi sáo flute 20/26 và 21/21, đàn hạc 16/24 và 17/21. Các số đó đo khi nhóm "không phải" chưa có sáo và đàn hạc, nên không đúng với trang. Chưa đo với sáo trúc và đàn bầu thật.
 
 ## Tệp
 
 - `viet.js`: chấm điểm, học, cất và mở phần đã học.
-- `viet.json`: bộ phân loại đàn tranh.
+- `viet.json`: bộ phân loại đàn tranh, và số thứ tự các dòng của họ sáo trong `bank.bin` (`kin`).
 - `base.bin`: phép rút 1024 số còn 128 số.
 - `bank.bin`: các con số của nhạc cụ khác, để lúc học trang biết cái gì không phải. Không chứa âm thanh.
 

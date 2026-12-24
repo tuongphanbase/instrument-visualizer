@@ -60,7 +60,7 @@
       '<div class="bar" role="progressbar" aria-label="Tiến độ học" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><button type="button" class="btn quiet small">Hủy</button></div>' +
       '<p class="foot strong" role="alert" hidden></p>' +
       '<div class="prose"><h3>Dạy sao cho đúng</h3><p>Mỗi tệp chỉ nên có một nhạc cụ chơi, không có giọng hát hay nhạc đệm. Khoảng 2 phút là đủ để bắt đầu. Vài bản khác người chơi, khác cây đàn thì tốt hơn một bản dài.</p>' +
-      '<p>Tiếng đàn hòa trong bài nhiều nhạc cụ khó nhận hơn nhiều so với độc tấu.</p>' +
+      '<p>Tiếng đàn hòa trong bài nhiều nhạc cụ khó nhận hơn nhiều so với độc tấu. Sau khi học sáo trúc, trang có thể gọi cả sáo Tây là sáo trúc.</p>' +
       '<p>Những gì đã học chỉ có trong trình duyệt này. Bạn lưu thành tệp để mở ở máy khác; trong tệp chỉ có số, không có âm thanh.</p>' +
       '<div class="actions"><button type="button" class="btn quiet small" data-do="save">Lưu phần đã học</button><button type="button" class="btn quiet small" data-do="load">Mở phần đã lưu</button></div></div>' +
       '<input type="file" multiple hidden accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.flac" aria-label="Bản thu độc tấu"><input type="file" hidden accept=".json,application/json" aria-label="Phần đã học">';
@@ -121,7 +121,7 @@
         const under = await backing();
         if (my !== turn) return;
         const item = await new Promise((ok, no) => {
-          const w = worker = new Worker('day-trang-worker.js?v=6');
+          const w = worker = new Worker('day-trang-worker.js?v=7');
           w.onerror = (e) => { if (e.preventDefault) e.preventDefault(); no(new Error(e.message)); };
           w.onmessage = ({ data }) => {
             if (data.type === 'progress') progress(data.value < 0.9 ? 'Đang nghe ' + name + '…' : 'Đang học…', 0.2 + 0.8 * data.value);
