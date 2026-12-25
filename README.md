@@ -1,5 +1,7 @@
 # instrument-visualizer
 
+Trang web: https://tuongphanbase.github.io/instrument-visualizer/ (tập đàn: https://tuongphanbase.github.io/instrument-visualizer/tap-dan.html)
+
 Trang web nghe một tệp nhạc, tìm xem có những nhạc cụ nào và thắp sáng từng nhạc cụ đúng lúc nó chơi. Mọi việc chạy trong trình duyệt, tệp nhạc không được tải lên đâu cả.
 
 ## Chạy thử trên máy
