@@ -40,7 +40,8 @@
   // Các tiếng dễ nhầm lẫn nhau: chỉ giữ nhạc cụ có điểm gần bằng điểm cao nhất trong nhà.
   const RIVALS = [['sax', 'brass', 'reed', 'flute'], ['acgtr', 'pluck', 'harp']], NEAR = 0.6;
   // YAMNet không biết nhạc cụ Việt nên gọi chúng bằng tên gần giống. Đã nhận ra tên thật thì bỏ tên gần giống.
-  const ALIAS = { tranh: ['pluck', 'harp', 'acgtr'], bau: ['pluck', 'elgtr', 'acgtr', 'synth', 'strings'], sao: ['flute', 'reed'] };
+  // Tiếng đàn bầu hay lọt sang bộ nhận đàn tranh, còn chiều ngược lại gần như không có, nên bau bỏ luôn tranh (tranh đứng trước trong Viet.IDS).
+  const ALIAS = { tranh: ['pluck', 'harp', 'acgtr'], bau: ['tranh', 'pluck', 'elgtr', 'acgtr', 'synth', 'strings', 'brass', 'mallet'], sao: ['flute', 'reed'] };
   const OUT = 521 + 1024; // điểm của 521 loại âm thanh, rồi 1024 đặc trưng cho phần nhạc cụ Việt
   let net = null, mel = null;
 

@@ -96,7 +96,7 @@
 
     function getWorker() {
       if (worker) return worker;
-      worker = new Worker(base + 'nghe-tab-worker.js?v=7');
+      worker = new Worker(base + 'nghe-tab-worker.js?v=8');
       worker.onerror = (e) => { if (e.preventDefault) e.preventDefault(); broken(e.message); };
       worker.onmessage = ({ data }) => {
         if (data.type === 'frame') { if (live) tell('onFrame', data); }

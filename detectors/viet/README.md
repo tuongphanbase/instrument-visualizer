@@ -5,7 +5,7 @@ YAMNet không có ba nhạc cụ này trong danh sách của nó. Phần này th
 | Nhạc cụ | Tình trạng |
 | --- | --- |
 | Đàn tranh | Có sẵn bản đầu, học từ **một** cây đàn |
-| Đàn bầu | Chưa có. Dạy bằng bản thu trong mục "Dạy nhạc cụ Việt" |
+| Đàn bầu | Có sẵn bản đầu, học từ hai người chơi trên **hai** cây đàn |
 | Sáo trúc | Chưa có. Dạy bằng bản thu trong mục "Dạy nhạc cụ Việt" |
 
 ## Đàn tranh nghe đúng đến đâu
@@ -16,6 +16,19 @@ YAMNet không có ba nhạc cụ này trong danh sách của nó. Phần này th
 - Báo nhầm 1 trên 230 đoạn của nhạc cụ khác, kể cả koto, đàn hạc, guitar và banjo.
 
 Mọi đoạn thử đều từ cùng một cây đàn tranh với đoạn dùng để học. Chưa thử được trên cây đàn khác hay bài thu ngoài đời, nên số thật có thể thấp hơn. Bộ đang dùng được học lại trên toàn bộ dây, nên không còn dây nào để riêng mà đo.
+
+## Đàn bầu nghe đúng đến đâu
+
+Đo bằng mã của trang, mỗi đoạn 8 giây. Để đo cho thật, bộ dùng lúc đo chỉ học từ người chơi thứ nhất, rồi thử trên người thứ hai. Phần lớn các đoạn thử của người thứ hai chơi trên một cây đàn khác:
+
+- Độc tấu: nghe ra 60 trên 60 đoạn.
+- Có nhạc cụ khác đánh cùng: 30 trên 60 đoạn.
+- Báo nhầm 5 trên 240 đoạn của nhạc cụ khác: ocarina 3, chuông nhỏ (vibraphone) 1, guitar 1. Không nhầm đoạn đàn tranh nào trong 60.
+- Đàn tranh và đàn bầu chơi cùng lúc: hay sót đàn bầu, chỉ nghe ra 7 trên 60 đoạn, đàn tranh thì 57 trên 60.
+
+Hai người chơi thu cùng phòng, cùng micro, đa số là bài tập trong giáo trình. Chưa thử được trên bài thu ngoài đời, nhất là đàn bầu điện có tiếng vang, nên số thật có thể thấp hơn. Bộ đang dùng học lại trên cả hai người, nên không còn ai để riêng mà đo.
+
+Tiếng đàn bầu đôi khi lọt sang bộ nhận đàn tranh. Vì vậy từ v8, khúc nào đã nhận ra đàn bầu thì bỏ đàn tranh.
 
 ## Dạy ngay trên trang
 
@@ -34,14 +47,14 @@ Bản v6 bắt trang phân biệt sáo trúc với sáo Tây, nên cây sáo kh�
 - Nhạc cụ không phải sáo bị gọi là sáo trúc: 4/297 đoạn, là đàn hạc và oboe.
 - Đàn tranh bị gọi là sáo trúc: 0/150 đoạn. Phần nhận đàn tranh không đổi so với v6.
 
-Bản v6 từng ghi sáo flute 20/26 và 21/21, đàn hạc 16/24 và 17/21. Các số đó đo khi nhóm "không phải" chưa có sáo và đàn hạc, nên không đúng với trang. Chưa đo với sáo trúc và đàn bầu thật.
+Bản v6 từng ghi sáo flute 20/26 và 21/21, đàn hạc 16/24 và 17/21. Các số đó đo khi nhóm "không phải" chưa có sáo và đàn hạc, nên không đúng với trang. Chưa đo với sáo trúc thật.
 
 ## Tệp
 
 - `viet.js`: chấm điểm, học, cất và mở phần đã học.
-- `viet.json`: bộ phân loại đàn tranh, và số thứ tự các dòng của họ sáo trong `bank.bin` (`kin`).
+- `viet.json`: bộ phân loại đàn tranh và đàn bầu, và số thứ tự các dòng của họ sáo trong `bank.bin` (`kin`).
 - `base.bin`: phép rút 1024 số còn 128 số.
-- `bank.bin`: các con số của nhạc cụ khác, để lúc học trang biết cái gì không phải. Không chứa âm thanh.
+- `bank.bin`: các con số của nhạc cụ khác, để lúc học trang biết cái gì không phải, rồi tới 1500 dòng đàn tranh và 1500 dòng đàn bầu. Không chứa âm thanh.
 
 ## Nguồn tiếng dùng để học
 
@@ -52,4 +65,8 @@ Bản v6 từng ghi sáo flute 20/26 và 21/21, đàn hạc 16/24 và 17/21. Cá
 | FluidR3 GM, Frank Wen | Nhạc cụ khác | MIT |
 | GeneralUser GS 1.471, S. Christian Collins | Nhạc cụ khác | Giấy phép GeneralUser GS, cho dùng tự do |
 
-Tiếng đàn tranh chỉ lấy từ bản thu thật, không dùng tiếng giả lập.
+| DanBau-Notes v1.0 (zenodo.org/records/24722656), Hồ T. T. T., Nguyễn T. H. P., Trương T. D., Nguyễn T. Đ., Phạm T. H. N. (2026) | Đàn bầu | CC BY 4.0 |
+
+Với DanBau-Notes, chỉ dùng một phần bản thu (99 bản, 27 phút), đổi sang 16 kHz một kênh rồi rút thành số. Trong kho mã này không có âm thanh của bộ đó.
+
+Tiếng đàn tranh và đàn bầu chỉ lấy từ bản thu thật, không dùng tiếng giả lập.

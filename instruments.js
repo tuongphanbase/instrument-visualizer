@@ -292,7 +292,7 @@
     },
 
     bau: {
-      name: 'Đàn bầu', teach: true, color: '#8a2f1c',
+      name: 'Đàn bầu', color: '#8a2f1c',
       svg: svg('<path d="M8 84L112 78V96L8 104Z" fill="#a9622c"/><path d="M8 84L112 78V82L8 89Z" fill="#d9a066"/>' +
         '<path d="M12 103V113M106 96V108" stroke="#6b3a1c" stroke-width="5" stroke-linecap="round"/>' +
         // cần đàn cong, bầu đàn và một dây duy nhất

@@ -237,7 +237,7 @@
   // Trả về kết quả nghe nhanh. Nếu worker còn tách bài thì nó cứ chạy tiếp, kết quả kỹ hơn tới qua refine().
   function analyze(sound, id) {
     return new Promise((resolve, reject) => {
-      const w = worker = new Worker('worker.js?v=7');
+      const w = worker = new Worker('worker.js?v=8');
       const { left, right, rate } = sound;
       const player = right && new StemPlayer(rate, left.length);
       let shown = false;

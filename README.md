@@ -52,7 +52,7 @@ Viết `detectors/<tên>/detector.js` gọi `registerDetector({ load, run, thres
 | Riêng trống sau khi tách | 89% | 83% |
 | Riêng bass sau khi tách | 94% | 94% |
 
-Ngưỡng được chọn trên chính bộ này nên số hơi đẹp. Khi chọn ngưỡng trên nửa bộ và đo trên nửa kia, lượt tách bài được khoảng 55 đến 59% đúng và tìm được 47 đến 54%. Đàn tranh đã nhận được bản đầu, đàn bầu và sáo trúc cần dạy bằng bản thu, xem `detectors/viet/README.md`.
+Ngưỡng được chọn trên chính bộ này nên số hơi đẹp. Khi chọn ngưỡng trên nửa bộ và đo trên nửa kia, lượt tách bài được khoảng 55 đến 59% đúng và tìm được 47 đến 54%. Đàn tranh và đàn bầu đã nhận được bản đầu, sáo trúc cần dạy bằng bản thu, xem `detectors/viet/README.md`.
 
 Thử thêm trên 8 bài rock và metal thật có sẵn tiếng guitar riêng: phần lúc có guitar mà trang nghe ra tăng từ khoảng 42% lên 61%, cùng một ngưỡng. Một bài gần như không ra guitar ở cả hai lượt.
 

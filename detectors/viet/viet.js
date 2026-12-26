@@ -1,7 +1,7 @@
 /* Nhận đàn tranh, đàn bầu và sáo trúc. YAMNet không có ba loại này, nên ở đây có thêm một lớp nhỏ đặt trên
  * 1024 đặc trưng cuối của YAMNet: rút còn 128 số rồi chấm bằng hồi quy logistic, mỗi nhạc cụ một bộ hệ số.
  *
- *   Viet.load()                    nạp phép rút gọn, bộ hệ số có sẵn (đàn tranh) và những gì trang đã học trên máy này
+ *   Viet.load()                    nạp phép rút gọn, bộ hệ số có sẵn (đàn tranh, đàn bầu) và những gì trang đã học trên máy này
  *   Viet.project(x, at, out, to)   1024 đặc trưng -> 128 số
  *   Viet.judge(z, at)              -> { id: điểm 0..1 }, từ Viet.LIMIT trở lên là đang chơi
  *   Viet.learn(id, parts)          học từ bản thu của người dùng, xem bên dưới
@@ -10,7 +10,7 @@
  * Những gì đã học nằm trong IndexedDB của trình duyệt, chỉ gồm các con số đã rút gọn, không có âm thanh.
  * Cách tạo base.bin và bank.bin: xem README.md trong thư mục này. */
 (() => {
-  const DIR = 'detectors/viet/', IN = 1024, K = 128, LIMIT = 0.2, IDS = ['tranh', 'bau', 'sao'], MOST = 6000, VERSION = 7;
+  const DIR = 'detectors/viet/', IN = 1024, K = 128, LIMIT = 0.2, IDS = ['tranh', 'bau', 'sao'], MOST = 6000, VERSION = 8;
   let base = null, bank = null, spec = null, heads = {};
 
   /* ---------- Cất và lấy ---------- */
@@ -140,17 +140,19 @@
   async function learn(id, { study, check, seconds, files }, keep) {
     if (!bank) {
       const b = await (await bytes('bank.bin')).arrayBuffer();
-      bank = { no: new Int8Array(b, 0, spec.no * K), guard: new Int8Array(b, spec.no * K, spec.guard * K), tranh: new Int8Array(b, (spec.no + spec.guard) * K, spec.tranh * K) };
+      const cut = (from, n) => new Int8Array(b, from * K, n * K), own = spec.no + spec.guard;
+      bank = { no: cut(0, spec.no), guard: cut(spec.no, spec.guard), own: { tranh: cut(own, spec.tranh), bau: cut(own + spec.tranh, spec.bau) } };
     }
     const mine = await saved(), old = keep && mine[id], own = squeeze(study), held = squeeze(check);
     const others = Object.keys(mine).filter((k) => k !== id).map((k) => thin(mine[k].seen, 1000));
-    if (id !== 'tranh') others.push(bank.tranh);
+    for (const k of Object.keys(bank.own)) if (k !== id) others.push(bank.own[k]);
+    const ours = bank.own[id] ? [bank.own[id]] : []; // tiếng có sẵn của chính nhạc cụ này, để dạy thêm chứ không thay
     const kin = (spec.kin && spec.kin[id]) || {}, guard = without(bank.guard, kin.guard);
-    const no = [without(bank.no, kin.no), ...others], extra = [...(old ? [old.seen] : []), ...(id === 'tranh' ? [bank.tranh] : [])];
+    const no = [without(bank.no, kin.no), ...others], extra = [...(old ? [old.seen] : []), ...ours];
     const fit = (yes) => { const h = solve(yes, no), g = marks(h, guard).sort(); h.b -= Math.max(0, g[Math.floor(0.995 * (g.length - 1))]); return h; };
     let found = null;
     if (held.length) { const m = marks(fit([own, ...extra]), held); found = m.filter((v) => v >= 0).length / m.length; }
-    const seen = thin(join([own, held, ...(old ? [old.seen] : [])]), MOST), h = fit(id === 'tranh' ? [seen, bank.tranh] : [seen]);
+    const seen = thin(join([own, held, ...(old ? [old.seen] : [])]), MOST), h = fit([seen, ...ours]);
     const item = { w: h.w, b: h.b, seen, found, seconds: seconds + (old ? old.seconds : 0), files: files + (old ? old.files : 0), at: Date.now() };
     await store('readwrite', (s) => s.put(item, id));
     heads[id] = item;

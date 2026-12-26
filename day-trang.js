@@ -6,7 +6,7 @@
   'use strict';
 
   const RATE = 16000, MOST = 600, FILES = 60;           // giây âm thanh và số tệp dùng tối đa mỗi lần
-  const READY = { tranh: 'Có sẵn bản đầu, mới học từ một cây đàn' };
+  const READY = { tranh: 'Có sẵn bản đầu, mới học từ một cây đàn', bau: 'Có sẵn bản đầu, học từ hai người chơi' };
   const ORDER = ['tranh', 'bau', 'sao'];
   const say = (s) => (s >= 60 ? Math.floor(s / 60) + ' phút' + (Math.round(s % 60) ? ' ' + Math.round(s % 60) + ' giây' : '') : Math.round(s) + ' giây');
   const oops = (text) => Object.assign(new Error(text), { plain: true });
@@ -121,7 +121,7 @@
         const under = await backing();
         if (my !== turn) return;
         const item = await new Promise((ok, no) => {
-          const w = worker = new Worker('day-trang-worker.js?v=7');
+          const w = worker = new Worker('day-trang-worker.js?v=8');
           w.onerror = (e) => { if (e.preventDefault) e.preventDefault(); no(new Error(e.message)); };
           w.onmessage = ({ data }) => {
             if (data.type === 'progress') progress(data.value < 0.9 ? 'Đang nghe ' + name + '…' : 'Đang học…', 0.2 + 0.8 * data.value);
