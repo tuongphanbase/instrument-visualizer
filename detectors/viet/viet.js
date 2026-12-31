@@ -1,7 +1,7 @@
 /* Nhận đàn tranh, đàn bầu và sáo trúc. YAMNet không có ba loại này, nên ở đây có thêm một lớp nhỏ đặt trên
  * 1024 đặc trưng cuối của YAMNet: rút còn 128 số rồi chấm bằng hồi quy logistic, mỗi nhạc cụ một bộ hệ số.
  *
- *   Viet.load()                    nạp phép rút gọn, bộ hệ số có sẵn (đàn tranh, đàn bầu) và những gì trang đã học trên máy này
+ *   Viet.load()                    nạp phép rút gọn, bộ hệ số có sẵn (cả ba nhạc cụ) và những gì trang đã học trên máy này
  *   Viet.project(x, at, out, to)   1024 đặc trưng -> 128 số
  *   Viet.judge(z, at)              -> { id: điểm 0..1 }, từ Viet.LIMIT trở lên là đang chơi
  *   Viet.learn(id, parts)          học từ bản thu của người dùng, xem bên dưới
@@ -10,7 +10,7 @@
  * Những gì đã học nằm trong IndexedDB của trình duyệt, chỉ gồm các con số đã rút gọn, không có âm thanh.
  * Cách tạo base.bin và bank.bin: xem README.md trong thư mục này. */
 (() => {
-  const DIR = 'detectors/viet/', IN = 1024, K = 128, LIMIT = 0.2, IDS = ['tranh', 'bau', 'sao'], MOST = 6000, VERSION = 8;
+  const DIR = 'detectors/viet/', IN = 1024, K = 128, LIMIT = 0.2, IDS = ['tranh', 'bau', 'sao'], MOST = 6000, VERSION = 9;
   let base = null, bank = null, spec = null, heads = {};
 
   /* ---------- Cất và lấy ---------- */
@@ -141,7 +141,7 @@
     if (!bank) {
       const b = await (await bytes('bank.bin')).arrayBuffer();
       const cut = (from, n) => new Int8Array(b, from * K, n * K), own = spec.no + spec.guard;
-      bank = { no: cut(0, spec.no), guard: cut(spec.no, spec.guard), own: { tranh: cut(own, spec.tranh), bau: cut(own + spec.tranh, spec.bau) } };
+      bank = { no: cut(0, spec.no), guard: cut(spec.no, spec.guard), own: { tranh: cut(own, spec.tranh), bau: cut(own + spec.tranh, spec.bau), sao: cut(own + spec.tranh + spec.bau, spec.sao) } };
     }
     const mine = await saved(), old = keep && mine[id], own = squeeze(study), held = squeeze(check);
     const others = Object.keys(mine).filter((k) => k !== id).map((k) => thin(mine[k].seen, 1000));

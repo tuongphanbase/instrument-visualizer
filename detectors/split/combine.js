@@ -28,8 +28,8 @@
 
   self.listenToParts = async (detector, pcm, parts, onProgress) => {
     const loud = (x) => { let top = 1e-9; for (let i = 0; i < x.length; i++) top = Math.max(top, Math.abs(x[i])); return x.map((v) => v / top * 0.8); };
-    const a = await detector.run(loud(parts.other), (v) => onProgress(v / 2));
-    const b = await detector.run(loud(parts.vocals), (v) => onProgress(0.5 + v / 2));
+    const a = await detector.run(loud(parts.other), (v) => onProgress(v / 2), true);
+    const b = await detector.run(loud(parts.vocals), (v) => onProgress(0.5 + v / 2), true);
     return self.combineScores([a, b], pcm, parts, 16000);
   };
 })();

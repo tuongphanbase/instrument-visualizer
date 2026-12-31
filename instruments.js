@@ -302,7 +302,7 @@
     },
 
     sao: {
-      name: 'Sáo trúc', teach: true, color: '#4c6b1f',
+      name: 'Sáo trúc', color: '#4c6b1f',
       svg: svg('<g transform="rotate(-32 60 60)"><rect x="2" y="53" width="116" height="14" rx="5" fill="#c9a24d"/><path d="M4 56H116" stroke="#ecd08a" stroke-width="2.6" stroke-linecap="round"/>' +
         '<path d="M12 53H16V67H12Z M42 53H45V67H42Z M106 53H110V67H106Z" fill="#8c2f24"/>' +
         '<ellipse cx="28" cy="60" rx="4.2" ry="3.2" fill="#241719"/>' + dots(range(6, (i) => [54 + i * 8.6, 60]), 2.5, '#241719') + '</g>')

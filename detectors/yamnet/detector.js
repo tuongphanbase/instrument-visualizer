@@ -136,7 +136,9 @@
     return { patches, hop: STEP * HOP / 16000, offset: need / 32000 };
   }
 
-  async function run(pcm, onProgress) {
+  // part: đang nghe một phần đã tách khỏi bài. Tiếng đàn dây và chuông sau khi tách hay giống sáo trúc, nên lúc đó đòi chắc hơn
+  const PART = { sao: 0.4 };
+  async function run(pcm, onProgress, part) {
     const ids = Object.keys(GROUPS), scores = {}, z = new Float32Array(Viet.K);
     const { hop, offset } = await hear(pcm, onProgress, (v, first, count, patches) => {
       if (!first) for (const id of [...ids, ...Viet.IDS]) scores[id] = new Float32Array(patches);
@@ -152,6 +154,7 @@
       for (let i = 0; i < count; i++) {
         Viet.project(v, i * OUT + 521, z, 0);
         const found = Viet.judge(z, 0);
+        if (part) for (const id of Object.keys(PART)) found[id] *= PART[id];
         for (const id of Viet.IDS) {
           scores[id][first + i] = found[id];
           if (found[id] >= Viet.LIMIT) for (const other of ALIAS[id]) scores[other][first + i] = 0;
